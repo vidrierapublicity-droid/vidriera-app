@@ -5,6 +5,7 @@ App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 - **Base de datos Postgres** con seguridad por filas (RLS) en todas las tablas: cuentas, páginas, bloques, productos, pedidos, contactos, analítica anónima y auditoría.
 - **Registro, ingreso y recuperación de contraseña** con Supabase Auth.
 - **Panel del usuario** (`/panel`): sus páginas, números de los últimos 30 días, contactos y pedidos recientes, datos de la cuenta.
+- **Editor visual** (`/panel/editor/<id>`): bloques (links, redes, productos, formulario, cobro, texto), fotos, temas y colores, con vista previa en vivo y guardado automático.
 - **Panel de administración** (`/admin`): usuarios, páginas, planes, suspensiones, contraseñas y auditoría.
 - **Página pública** (`/<link>`) rápida, renderizada en el servidor, con registro de visitas y formularios.
 - **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 56 comprobaciones).
@@ -168,6 +169,17 @@ Cada página pública (`/<link>`) se sirve desde caché hasta por 5 minutos, par
 
 Antes de abrir al público, conviene sumar: MFA obligatorio para el staff, captcha en el registro (Cloudflare Turnstile se integra con Supabase Auth), límite de envíos compartido entre servidores (por ejemplo, Upstash Redis; el actual es por instancia) y backups con recuperación a un punto en el tiempo.
 
+### 11. El editor visual
+
+Desde **Mis páginas → Editar página** se abre el editor. Tiene tres secciones: **Contenido** (perfil, bloques y productos, que se ordenan con las flechas, se ocultan con el ojito y se borran con el tacho), **Diseño** (tema, color de acento, forma, estilo y tipografía) y **Ajustes** (WhatsApp para recibir pedidos, cuotas, título y descripción para Google, y ocultar la marca en planes Pro y Negocio). A la derecha se ve la página como en un celular, y se actualiza mientras escribís.
+
+- **Guardado:** es automático, unos 2 segundos después de dejar de escribir (también está el botón **Guardar**). Cada guardado actualiza la página pública al instante. Si algo falla, por ejemplo por el límite de productos del plan, el error aparece arriba y se vuelve a intentar con el próximo cambio.
+- **Fotos:** se achican en el navegador antes de subirse (máximo 1000 px en productos, 512 px en el perfil) y quedan en el bucket `media`, en `pages/<id de la página>/`. Si cambiás o quitás una foto, el archivo viejo queda guardado en Storage (ocupa poco; se puede limpiar más adelante).
+- **El link** (la dirección de la página) y **publicar/despublicar** se siguen cambiando desde **Mis páginas → Editar datos básicos**.
+- **Páginas suspendidas:** el editor se abre en solo lectura.
+- Los ajustes de envío y retiro que ya existen en la base todavía no tienen pantalla: se conservan tal cual al guardar y se van a mostrar con el checkout (etapa 2).
+- Límite conocido: si en plan Inicial (5 productos) alguien borra un producto y agrega otro dentro de los mismos 2 segundos, la base puede rechazar ese guardado porque agrega antes de borrar; con borrar primero, esperar un instante y agregar después, funciona.
+
 ---
 
 ## Estructura
@@ -178,12 +190,14 @@ app/
   [slug]/            página pública de cada usuario
   admin/             panel de administración (resumen, usuarios, páginas, auditoría)
   panel/             panel del usuario (mis páginas, mi cuenta)
+  panel/editor/[id]  editor visual de una página
   cuenta/nueva-clave crear contraseña nueva después del link del email
   auth/              confirmar links de email, OAuth y cerrar sesión
   api/e              registro de visitas y clics
   api/leads          formularios y avisos de stock
   api/editor/[id]    leer y guardar una página completa (para el editor visual)
 components/          formularios, página pública, íconos
+components/editor/  pantallas del editor (bloques, diseño, ajustes, fotos)
 lib/                 clientes de Supabase, permisos, auditoría, temas, formato
 proxy.ts             refresca la sesión y protege rutas (reemplaza a middleware.ts en Next 16)
 scripts/             crear administradores y cargar datos de ejemplo
@@ -195,7 +209,6 @@ supabase/
 
 ## Qué sigue
 
-1. **Editor visual:** portar el editor del prototipo sobre `/api/editor/[pageId]` (ya lee y guarda páginas completas con bloques y productos).
-2. **Cobros:** checkout con Mercado Pago y webhooks. Las tablas de pedidos, ítems, estados y secretos ya están.
-3. **Estadísticas completas:** portar el tablero del prototipo sobre `page_stats` (ya calcula totales, período anterior, origen, bloques, embudo, horarios, dispositivos y ciudades).
-4. **Integraciones:** Meta Pixel y Google Analytics 4 por página, dominios propios.
+1. **Cobros:** checkout con Mercado Pago y webhooks. Las tablas de pedidos, ítems, estados y secretos ya están.
+2. **Estadísticas completas:** portar el tablero del prototipo sobre `page_stats` (ya calcula totales, período anterior, origen, bloques, embudo, horarios, dispositivos y ciudades).
+3. **Integraciones:** Meta Pixel y Google Analytics 4 por página, dominios propios.

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ActionForm, Submit } from '@/components/action-form'
 import { Icon } from '@/components/icons'
 import { PageStatus, PlanPill } from '@/components/pills'
@@ -71,7 +72,10 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
                   <h2 className="card-title" style={{ fontSize: 18 }}>{p.name || p.slug}</h2>
                   <p className="row"><span className="mono muted">{url}</span><PageStatus status={p.status} /></p>
                 </div>
-                <a className="btn btn-primary" href={`/${p.slug}`} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>Ver página</span></a>
+                <div className="row">
+                  <Link className="btn btn-primary" href={`/panel/editor/${p.id}`}><Icon name="pencil" /><span>Editar página</span></Link>
+                  <a className="btn" href={`/${p.slug}`} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>Ver página</span></a>
+                </div>
               </div>
               {p.status === 'suspendida' && p.moderation_note ? <p className="notice notice-err">Suspendida por el equipo: {p.moderation_note}</p> : null}
 
@@ -101,7 +105,7 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
                   <div><Submit className="btn btn-ink">Guardar</Submit></div>
                 </ActionForm>
               </details>
-              <p className="hint">Bloques, productos y diseño se editan con el editor visual (próxima etapa). La API ya está lista en <span className="mono">/api/editor/{p.id}</span>.</p>
+              <p className="hint">Con <b>Editar página</b> cargás tus links, productos, fotos y elegís el diseño, mirando cómo queda en vivo.</p>
             </section>
           )
         })}

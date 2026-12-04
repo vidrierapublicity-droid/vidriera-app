@@ -13,16 +13,17 @@ import { LeadForm, StockNotify, Tracker } from '@/components/public-client'
  * Etapa 1: enlaces, redes, catálogo con pedido por WhatsApp, aviso de
  * stock, formularios y analítica. El checkout con Mercado Pago llega en
  * la etapa 2 (la base ya tiene pedidos, ítems y estados).
+ * Con preview (lo usa el editor) no registra visitas ni clics.
  */
-export function PublicPage({ data }: { data: PublicPageData }) {
+export function PublicPage({ data, preview = false }: { data: PublicPageData; preview?: boolean }) {
   const { page, blocks } = data
   const settings = page.settings ?? {}
   const avatar = mediaUrl(page.avatar_path)
   const showBrand = !(settings.hideBrand && page.plan !== 'inicial')
 
   return (
-    <div className="pp pp--full" style={themeStyle(page.design)}>
-      <Tracker pageId={page.id} />
+    <div className={preview ? 'pp' : 'pp pp--full'} style={themeStyle(page.design)}>
+      {preview ? null : <Tracker pageId={page.id} />}
       <div className="pp-scroll">
         <main className="pp-col">
           <header className="pp-head">
