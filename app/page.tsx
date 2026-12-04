@@ -150,9 +150,11 @@ export default async function Home() {
       <footer className="wrap lp-foot">
         <Wordmark />
         <span className="muted">© {new Date().getFullYear()} Vidriera · Hecho en Argentina</span>
-        <nav className="row" aria-label="Cuenta">
+        <nav className="row" aria-label="Enlaces del pie">
           <Link href="/ingresar">Ingresar</Link>
           <Link href="/registro">Crear cuenta</Link>
+          <Link href="/terminos">Términos</Link>
+          <Link href="/privacidad">Privacidad</Link>
         </nav>
       </footer>
     </div>

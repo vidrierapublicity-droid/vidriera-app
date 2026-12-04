@@ -145,7 +145,7 @@ export function SignupForm() {
       </div>
       <Feedback state={state} />
       <Submit pending="Creando tu cuenta…">Crear mi vidriera</Submit>
-      <p className="hint">Al crear la cuenta aceptás los términos y la política de privacidad. Tu contraseña se guarda cifrada: nadie puede verla, tampoco el equipo de Vidriera.</p>
+      <p className="hint">Al crear la cuenta aceptás los <Link href="/terminos" target="_blank" className="link">términos</Link> y la <Link href="/privacidad" target="_blank" className="link">política de privacidad</Link>. Tu contraseña se guarda cifrada: nadie puede verla, tampoco el equipo de Vidriera.</p>
       <p className="auth-links"><span>¿Ya tenés cuenta? <Link href="/ingresar">Ingresá</Link></span></p>
     </form>
   )

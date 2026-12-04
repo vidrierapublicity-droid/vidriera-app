@@ -580,3 +580,14 @@ textarea.pp-input{min-height:84px;resize:vertical}
 .ed-color::-webkit-color-swatch-wrapper{padding:0}
 .ed-color::-webkit-color-swatch{border:0;border-radius:inherit}
 .ed-color::-moz-color-swatch{border:0;border-radius:inherit}
+
+/* ================= Páginas legales ================= */
+.legal-shell{min-height:100vh;min-height:100dvh;background:var(--bg)}
+.legal{max-width:760px;padding-block:28px 72px}
+.legal-h1{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1;letter-spacing:-.025em;font-stretch:90%;margin-top:10px}
+.legal-meta{color:var(--muted);font-size:14px;margin-top:12px}
+.legal-meta a{color:var(--brand-text);font-weight:650;text-underline-offset:3px}
+.legal-intro{font-size:18px;line-height:1.55;color:var(--ink-2);margin-top:18px}
+.legal-sec{margin-top:34px;display:grid;gap:10px}
+.legal-sec h2{font-size:20px;font-weight:750;letter-spacing:-.01em}
+.legal-sec p{font-size:16px;line-height:1.7;color:var(--ink-2)}
