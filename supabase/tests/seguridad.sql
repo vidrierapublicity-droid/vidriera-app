@@ -74,6 +74,14 @@ from public.pages g,
      generate_series(1, 40) i,
      (values ('page_view', 'instagram'), ('click', 'instagram')) t(type, source)
 where g.slug = 'mika';
+-- Actividad de un producto (para el detalle por producto de las estadísticas)
+with prod as (
+  insert into public.products (page_id, name, price)
+  select id, 'Producto de prueba', 1000 from public.pages where slug = 'mika'
+  returning id, page_id)
+insert into public.events (page_id, type, source, visitor_hash, device, created_at, product_id)
+select prod.page_id, t.type, 'qr', md5('p' || i || t.type), 'celular', now() - (i || ' hours')::interval, prod.id
+from prod, generate_series(1, 5) i, (values ('contact'), ('view_item')) t(type);
 insert into public.orders (page_id, account_id, status, payment_method, customer_name, customer_contact, subtotal, total, source)
 select g.id, g.account_id, 'pagado', 'mercadopago', 'Cliente de prueba', 'cliente@example.com', 18500, 18500, 'instagram'
 from public.pages g where g.slug = 'mika';
@@ -163,6 +171,16 @@ select tests.ok((public.page_stats((select id from public.pages where slug = 'mi
                 'estadísticas: ventas cobradas');
 select tests.ok(jsonb_array_length(public.page_stats((select id from public.pages where slug = 'mika'), 30) -> 'by_day') = 30,
                 'estadísticas: 30 días completos');
+select tests.ok((public.page_stats((select id from public.pages where slug = 'mika'), 30) -> 'totals' ->> 'contacts')::int = 5,
+                'estadísticas: 5 contactos (toques en pedir)');
+select tests.ok(jsonb_typeof(public.page_stats((select id from public.pages where slug = 'mika'), 30) -> 'previous' -> 'visitors') = 'number',
+                'estadísticas: visitantes del período anterior');
+select tests.ok((select sum((d ->> 'contacts')::int) from jsonb_array_elements(
+                   public.page_stats((select id from public.pages where slug = 'mika'), 30) -> 'by_day') d) = 5,
+                'estadísticas: los contactos por día suman el total');
+select tests.ok((public.page_stats((select id from public.pages where slug = 'mika'), 30) -> 'by_product' -> 0 ->> 'contacts')::int = 5
+                and (public.page_stats((select id from public.pages where slug = 'mika'), 30) -> 'by_product' -> 0 ->> 'views')::int = 5,
+                'estadísticas: detalle por producto');
 
 -- Editor: guardar el documento completo
 do $$

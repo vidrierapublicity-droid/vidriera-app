@@ -75,6 +75,7 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
                 </div>
                 <div className="row">
                   <Link className="btn btn-primary" href={`/panel/editor/${p.id}`}><Icon name="pencil" /><span>Editar página</span></Link>
+                  <Link className="btn" href={`/panel/estadisticas/${p.id}`}><Icon name="chart" /><span>Estadísticas</span></Link>
                   <a className="btn" href={`/${p.slug}`} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>Ver página</span></a>
                   <ShareButton url={`${siteUrl()}/${p.slug}`} name={p.name || p.slug} label="QR" />
                 </div>

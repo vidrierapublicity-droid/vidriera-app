@@ -96,15 +96,17 @@ export type PublicPageData = {
   }
 }
 
+/** Lo que devuelve la función page_stats. Los campos marcados con ? los agrega la migración de estadísticas v2. */
 export type PageStats = {
   days: number
   from: string
   timezone: string
-  totals: { visits: number; visitors: number; clicks: number; orders: number; revenue: number; leads: number }
-  previous: { visits: number; clicks: number; orders: number; revenue: number; leads: number }
-  by_day: { day: string; visits: number; clicks: number; orders: number; revenue: number }[]
+  totals: { visits: number; visitors: number; clicks: number; orders: number; revenue: number; leads: number; contacts?: number }
+  previous: { visits: number; clicks: number; orders: number; revenue: number; leads: number; visitors?: number; contacts?: number }
+  by_day: { day: string; visits: number; clicks: number; orders: number; revenue: number; contacts?: number; leads?: number }[]
   by_source: { source: string; visits: number; orders: number; revenue: number }[]
-  by_block: { block_id: string; clicks: number }[]
+  by_block: { block_id: string; clicks: number; contacts?: number }[]
+  by_product?: { product_id: string; views: number; carts: number; contacts: number }[]
   funnel: { visits: number; view_item: number; add_to_cart: number; begin_checkout: number; purchases: number }
   heat: { dow: number; hour: number; visits: number }[]
   devices: { device: string; visits: number }[]

@@ -5,11 +5,12 @@ App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 - **Base de datos Postgres** con seguridad por filas (RLS) en todas las tablas: cuentas, páginas, bloques, productos, pedidos, contactos, analítica anónima y auditoría.
 - **Registro, ingreso y recuperación de contraseña** con Supabase Auth.
 - **Panel del usuario** (`/panel`): sus páginas, números de los últimos 30 días, contactos y pedidos recientes, datos de la cuenta.
+- **Estadísticas completas** (`/panel/estadisticas/<id>`): visitas, visitantes, clics y pedidos por WhatsApp contra el período anterior, gráfico por día, origen de las visitas (con el QR), bloques y productos más tocados, mapa de horarios, dispositivos, ciudades y exportación a CSV.
 - **Editor visual** (`/panel/editor/<id>`): bloques (links con ícono o miniatura, redes, productos, formulario, cobro, texto, video o música de YouTube, Spotify y Vimeo), fotos, temas, colores y fondo propio (color, degradé o foto), con vista previa en vivo y guardado automático.
 - **QR y compartir:** cada página tiene un botón para compartir y un código QR descargable (el QR cuenta como origen «Código QR» en las estadísticas).
 - **Panel de administración** (`/admin`): usuarios, páginas, planes, suspensiones, contraseñas y auditoría.
 - **Página pública** (`/<link>`) rápida, renderizada en el servidor, con registro de visitas y formularios.
-- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 56 comprobaciones).
+- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 60 comprobaciones).
 
 ---
 
@@ -190,6 +191,14 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 - **Fondo propio:** se guarda en `design` (`bgKind`, `bgColor`, `bgColor2`, `bgAngle`, `bgImage`, `bgDim`, `bgText`). Con fondo propio los textos y las tarjetas cambian de tono según el brillo del fondo. **La foto de fondo es de los planes Pro y Negocio**: en Inicial la página muestra el fondo del tema.
 - **Redes:** ahora hay 20 (X, Threads, LinkedIn, Telegram, Spotify, Twitch, Pinterest, GitHub, Behance, SoundCloud, Discord, Snapchat y Mercado Libre, además de las anteriores). Si alguien pega el link completo en vez del usuario, se respeta.
 
+**Paquete 2 (estadísticas).** Ejecutá una vez en el SQL Editor de Supabase `supabase/migrations/20261209000100_estadisticas_v2.sql`. Reemplaza la función `page_stats` por una versión que además cuenta los toques en «Pedir por WhatsApp» (también por día y por bloque), los formularios por día, los visitantes del período anterior y el detalle por producto. Todo lo que ya devolvía queda igual. Si el código se publica antes que el SQL, la pantalla funciona igual y simplemente no muestra esos números nuevos.
+
+- **Historial por plan:** el período se elige entre 7, 30, 90 y 365 días, hasta lo que permita el plan (Inicial 7, Pro 90, Negocio 365; el tope real lo pone la base en `plan_limits()`). Los períodos que el plan no alcanza se ven bloqueados con el nombre del plan que los habilita.
+- **Gráficos:** son SVG propios, sin librerías. Colores validados para daltonismo y modo oscuro; cada gráfico tiene su valor visible, tooltip al pasar el mouse y, el de líneas, recorrido con las flechas y vista de tabla.
+- **Visitantes:** el identificador anónimo cambia todos los días, así que una misma persona cuenta una vez por día.
+- **CSV:** separado con `;` y con BOM, que es lo que abre bien Excel en español. Los textos que empiezan con `=`, `+`, `-` o `@` se escapan para que no se tomen como fórmulas.
+- **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 60 comprobaciones (4 nuevas para las estadísticas v2).
+
 ## Estructura
 
 ```
@@ -218,5 +227,4 @@ supabase/
 ## Qué sigue
 
 1. **Cobros:** checkout con Mercado Pago y webhooks. Las tablas de pedidos, ítems, estados y secretos ya están.
-2. **Estadísticas completas:** portar el tablero del prototipo sobre `page_stats` (ya calcula totales, período anterior, origen, bloques, embudo, horarios, dispositivos y ciudades).
-3. **Integraciones:** Meta Pixel y Google Analytics 4 por página, dominios propios.
+2. **Integraciones:** Meta Pixel y Google Analytics 4 por página, dominios propios.
