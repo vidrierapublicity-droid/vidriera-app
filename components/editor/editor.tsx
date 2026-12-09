@@ -7,6 +7,7 @@ import { PublicPage } from '@/components/public-page'
 import { BlockBody, type BlockActions } from '@/components/editor/blocks'
 import { DesignPanel, ProfilePanel, SettingsPanel } from '@/components/editor/panels'
 import { Fold, IconBtn } from '@/components/editor/ui'
+import { ShareButton } from '@/components/share'
 import {
   BLOCK_META, BLOCK_TYPES, blockSummary, blockWarning, docFromApi, mapIds, move, newBlock, toPayload, toPublicData,
   type ApiDoc, type BlockType, type EBlock, type EDoc, type EProduct, type Plan,
@@ -171,6 +172,7 @@ export function Editor({ pageId, slug, status, plan, lockedReason, initial }: Pr
             {statusText}
           </span>
           <button type="button" className="btn btn-sm" onClick={copyLink}><Icon name="copy" /><span>{copied ? 'Copiado' : 'Copiar link'}</span></button>
+          <ShareButton url={`${siteUrl()}/${slug}`} name={doc.name.trim() || slug} label="QR" />
           <a className="btn btn-sm" href={`/${slug}`} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>Ver página</span></a>
           <button type="button" className="btn btn-sm btn-primary" disabled={locked || saving || !dirty} onClick={() => { failedKey.current = ''; void save() }}>
             {saving ? 'Guardando…' : 'Guardar'}
@@ -262,7 +264,7 @@ export function Editor({ pageId, slug, status, plan, lockedReason, initial }: Pr
               </div>
             ) : null}
 
-            {tab === 'diseno' ? <DesignPanel design={doc.design} onChange={(design) => patchDoc({ design })} /> : null}
+            {tab === 'diseno' ? <DesignPanel pageId={pageId} plan={plan} design={doc.design} onChange={(design) => patchDoc({ design })} /> : null}
             {tab === 'ajustes' ? (
               <SettingsPanel settings={doc.settings} plan={plan} onChange={(partial) => setDoc((d) => ({ ...d, settings: { ...d.settings, ...partial } }))} />
             ) : null}

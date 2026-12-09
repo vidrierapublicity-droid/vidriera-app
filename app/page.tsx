@@ -16,14 +16,17 @@ const FEATURES = [
   { icon: 'bag', t: 'Catálogo con fotos', d: 'Productos con precio, descuento, stock y descripción. Se ve bien en cualquier celular.' },
   { icon: 'chat', t: 'Pedidos por WhatsApp', d: 'Cada producto tiene su botón. La persona te escribe con el pedido ya armado.' },
   { icon: 'mail', t: 'Formularios de contacto', d: 'Para consultas, presupuestos o reservas. Lo que te dejan aparece en tu panel.' },
-  { icon: 'palette', t: 'Diseños para elegir', d: 'Seis temas, tus colores y tu tipografía. Tu página no se parece a la de nadie más.' },
+  { icon: 'palette', t: 'Diseños para elegir', d: 'Seis temas, tus colores, tu tipografía y un fondo propio: color, degradé o tu foto. Tu página no se parece a la de nadie más.' },
+  { icon: 'play', t: 'Videos y música', d: 'Mostrá un video de YouTube o Vimeo, o tu música de Spotify, sin que la gente salga de tu página.' },
+  { icon: 'qr', t: 'QR para tu local', d: 'Descargá el código QR de tu página para pegarlo en la vidriera, el mostrador o tus envases.' },
+  { icon: 'users', t: 'Todas tus redes', d: 'Instagram, TikTok, WhatsApp, X, LinkedIn, Spotify, Mercado Libre y más de una docena en una fila.' },
   { icon: 'chart', t: 'Estadísticas', d: 'Cuánta gente entra, qué toca y desde dónde llega: Instagram, TikTok, WhatsApp o Google.' },
 ]
 
 const PLANS = [
   { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', items: ['1 página', 'Hasta 5 productos', 'Estadísticas de 7 días', 'Formularios y pedidos por WhatsApp'] },
-  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 90 días', 'Sin la marca Vidriera'] },
-  { name: 'Negocio', tag: 'Para varias marcas', price: 'Pronto', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Sin la marca Vidriera'] },
+  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 90 días', 'Foto de fondo propia', 'Sin la marca Vidriera'] },
+  { name: 'Negocio', tag: 'Para varias marcas', price: 'Pronto', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Sin la marca Vidriera'] },
 ]
 
 const FAQ = [

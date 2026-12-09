@@ -1,12 +1,13 @@
 // Lógica del editor visual, sin React: tipos del documento, conversión desde
 // y hacia la API (/api/editor/[pageId]), valores por defecto y avisos.
 import { safeUrl, NETWORKS } from '@/lib/networks'
+import { parseEmbed } from '@/lib/embeds'
 import type {
-  Design, FormData_, LinkData, PageSettings, PaymentData, ProductsData, PublicBlock, PublicPageData,
+  Design, EmbedData, FormData_, LinkData, PageSettings, PaymentData, ProductsData, PublicBlock, PublicPageData,
   PublicProduct, SocialData, TextData,
 } from '@/lib/types'
 
-export type BlockType = 'link' | 'social' | 'products' | 'payment' | 'form' | 'text'
+export type BlockType = 'link' | 'social' | 'products' | 'payment' | 'form' | 'text' | 'embed'
 export type Plan = 'inicial' | 'pro' | 'negocio'
 
 export type EProduct = {
@@ -35,6 +36,7 @@ export type EBlock = EBase &
     | { type: 'payment'; data: EPaymentData }
     | { type: 'form'; data: FormData_ }
     | { type: 'text'; data: TextData }
+    | { type: 'embed'; data: EmbedData }
   )
 
 export type EDoc = {
@@ -86,6 +88,7 @@ export const BLOCK_META: Record<BlockType, { label: string; icon: string; help: 
   payment: { label: 'Cobro', icon: 'card', help: 'Un botón para coordinar un pago o una seña.' },
   form: { label: 'Formulario', icon: 'mail', help: 'Para que te dejen sus datos y te escriban.' },
   text: { label: 'Texto', icon: 'type', help: 'Un título y un párrafo para contar algo.' },
+  embed: { label: 'Video o música', icon: 'play', help: 'Un video de YouTube o Vimeo, o música de Spotify, dentro de tu página.' },
 }
 export const BLOCK_TYPES = Object.keys(BLOCK_META) as BlockType[]
 
@@ -95,7 +98,10 @@ export const ILLUSTRATIONS: [string, string][] = [
 
 export const NETWORK_PLACEHOLDER: Record<string, string> = {
   instagram: 'tuusuario', tiktok: 'tuusuario', whatsapp: 'Vacío: usa el número de Ajustes', youtube: 'tucanal',
-  facebook: 'tupagina', web: 'tusitio.com', email: 'hola@tusitio.com',
+  facebook: 'tupagina', x: 'tuusuario', threads: 'tuusuario', linkedin: 'tunombre o company/tuempresa', telegram: 'tuusuario',
+  spotify: 'Pegá el link de tu perfil', twitch: 'tucanal', pinterest: 'tuusuario', github: 'tuusuario', behance: 'tuusuario',
+  soundcloud: 'tuusuario', discord: 'Código de tu invitación', snapchat: 'tuusuario', mercadolibre: 'Pegá el link de tu tienda',
+  web: 'tusitio.com', email: 'hola@tusitio.com',
 }
 
 let counter = 0
@@ -130,6 +136,7 @@ export function newBlock(type: BlockType): EBlock {
         },
       }
     case 'text': return { ...base, type, data: { title: '', text: '' } }
+    case 'embed': return { ...base, type, data: { url: '', title: '' } }
   }
 }
 
@@ -142,6 +149,7 @@ export function docFromApi(api: ApiDoc): EDoc {
       case 'link': blocks.push({ ...base, type: 'link', data: data as LinkData }); break
       case 'social': blocks.push({ ...base, type: 'social', data: { items: [], ...(data as SocialData) } }); break
       case 'text': blocks.push({ ...base, type: 'text', data: data as TextData }); break
+      case 'embed': blocks.push({ ...base, type: 'embed', data: data as EmbedData }); break
       case 'form': blocks.push({ ...base, type: 'form', data: { fields: {}, ...(data as FormData_) } }); break
       case 'payment': {
         const d = data as PaymentData
@@ -186,6 +194,10 @@ const cleanDesign = (d: Design): Design => {
   if (d.shape) out.shape = d.shape
   if (d.style) out.style = d.style
   if (d.font) out.font = d.font
+  // Del fondo propio solo se guarda lo que corresponde al tipo elegido.
+  if (d.bgKind === 'color') Object.assign(out, { bgKind: 'color', bgColor: d.bgColor })
+  if (d.bgKind === 'gradient') Object.assign(out, { bgKind: 'gradient', bgColor: d.bgColor, bgColor2: d.bgColor2, bgAngle: d.bgAngle ?? 160 })
+  if (d.bgKind === 'image') Object.assign(out, { bgKind: 'image', bgImage: d.bgImage ?? null, bgDim: d.bgDim ?? 30, bgText: d.bgText ?? 'claro' })
   return out
 }
 
@@ -297,6 +309,9 @@ export function blockWarning(b: EBlock, settings: PageSettings): string | null {
     }
     case 'text':
       return !b.data.title?.trim() && !b.data.text?.trim() ? 'Está vacío: mientras tanto no se muestra.' : null
+    case 'embed':
+      if (!b.data.url?.trim()) return 'Pegá un link de YouTube, Spotify o Vimeo: mientras tanto el bloque no se muestra.'
+      return parseEmbed(b.data.url) ? null : 'Ese link no es de YouTube, Spotify ni Vimeo (o está incompleto). No se muestra.'
   }
 }
 
@@ -315,6 +330,7 @@ export function blockSummary(b: EBlock): string {
     case 'payment': return b.data.title?.trim() || 'Cobro'
     case 'form': return b.data.title?.trim() || 'Formulario'
     case 'text': return b.data.title?.trim() || b.data.text?.trim().slice(0, 40) || 'Sin completar'
+    case 'embed': return b.data.title?.trim() || parseEmbed(b.data.url)?.label || b.data.url?.trim() || 'Sin completar'
   }
 }
 

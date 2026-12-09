@@ -7,7 +7,8 @@ import { createPage, updatePageBasics } from '@/app/panel/actions'
 import { requireUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { ago, int, money } from '@/lib/format'
-import { publicHost } from '@/lib/site'
+import { publicHost, siteUrl } from '@/lib/site'
+import { ShareButton } from '@/components/share'
 import { ORDER_STATUS_LABEL, SOURCE_LABEL, type PageStats } from '@/lib/types'
 
 export const metadata: Metadata = { title: 'Mis páginas' }
@@ -75,6 +76,7 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
                 <div className="row">
                   <Link className="btn btn-primary" href={`/panel/editor/${p.id}`}><Icon name="pencil" /><span>Editar página</span></Link>
                   <a className="btn" href={`/${p.slug}`} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>Ver página</span></a>
+                  <ShareButton url={`${siteUrl()}/${p.slug}`} name={p.name || p.slug} label="QR" />
                 </div>
               </div>
               {p.status === 'suspendida' && p.moderation_note ? <p className="notice notice-err">Suspendida por el equipo: {p.moderation_note}</p> : null}

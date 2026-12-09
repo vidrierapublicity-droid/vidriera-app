@@ -4,6 +4,16 @@ export type Design = {
   shape?: string | null
   style?: string | null
   font?: string | null
+  /** Fondo propio: color liso, degradé o foto. Si falta, se usa el del tema. */
+  bgKind?: 'color' | 'gradient' | 'image' | null
+  bgColor?: string | null
+  bgColor2?: string | null
+  bgAngle?: number | null
+  bgImage?: string | null
+  /** Oscurecido de la foto, de 0 a 60 (%). */
+  bgDim?: number | null
+  /** Color del texto sobre la foto. */
+  bgText?: 'claro' | 'oscuro' | null
 }
 
 export type PageSettings = {
@@ -18,7 +28,16 @@ export type PageSettings = {
   timezone?: string
 }
 
-export type LinkData = { title?: string; url?: string; featured?: boolean }
+export type LinkData = {
+  title?: string
+  url?: string
+  featured?: boolean
+  /** Nombre de un ícono de la lista del editor. */
+  icon?: string | null
+  /** Miniatura propia (ruta en el almacenamiento). Pisa al ícono. */
+  image?: string | null
+}
+export type EmbedData = { url?: string; title?: string }
 export type ProductsData = { title?: string; layout?: 'grid' | 'list' }
 export type PaymentData = { title?: string; desc?: string; mode?: 'fixed' | 'free'; amount?: number; suggested?: number[]; button?: string }
 export type FormData_ = {
@@ -39,6 +58,7 @@ export type PublicBlock =
   | { id: string; type: 'form'; data: FormData_ }
   | { id: string; type: 'social'; data: SocialData }
   | { id: string; type: 'text'; data: TextData }
+  | { id: string; type: 'embed'; data: EmbedData }
 
 export type PublicProduct = {
   id: string
@@ -93,7 +113,7 @@ export type PageStats = {
 
 export const PLAN_LABEL: Record<string, string> = { inicial: 'Inicial', pro: 'Pro', negocio: 'Negocio' }
 export const SOURCE_LABEL: Record<string, string> = {
-  instagram: 'Instagram', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', directo: 'Directo', otros: 'Otros',
+  instagram: 'Instagram', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', qr: 'Código QR', directo: 'Directo', otros: 'Otros',
 }
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {

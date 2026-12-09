@@ -38,10 +38,30 @@ const PATHS: Record<string, string> = {
   copy: '<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500"/>',
   pencil: '<path d="m4 20 1-4L16.500 4.500a2 2 0 0 1 3 3L8 19l-4 1Z"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.200 10.800 7.600-3.600M8.200 13.200l7.600 3.600"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM19.500 14v.010M17.500 19.500h2.500V17.500M14 20v.010"/>',
+  download: '<path d="M12 4.500v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/>',
+  star: '<path d="m12 4 2.400 5 5.400.700-4 3.800 1 5.400-4.800-2.600-4.800 2.600 1-5.400-4-3.800 5.400-.700L12 4Z"/>',
+  heart: '<path d="M12 19.500S4.500 15 4.500 9.500A4 4 0 0 1 12 7.800a4 4 0 0 1 7.500 1.700c0 5.500-7.500 10-7.500 10Z"/>',
+  calendar: '<rect x="4" y="5.500" width="16" height="14" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
+  send: '<path d="M20.500 4 3.500 11l6.500 2.500L12.500 20l8-16Z"/><path d="m10 13.500 5-5"/>',
+  briefcase: '<rect x="3.500" y="8" width="17" height="11.500" rx="2.500"/><path d="M9 8V6.500A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500V8M3.500 13h17"/>',
+  video: '<rect x="3.500" y="6.500" width="12" height="11" rx="2.500"/><path d="m15.500 11 5-3v8l-5-3"/>',
+  hash: '<path d="M9 4 7.500 20M16.500 4 15 20M4.500 9h16M3.500 15h16"/>',
+  gift: '<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3 10h18V7H3zM12 7v13M12 7C10.500 3.500 7 4 7.500 6S12 7 12 7Zm0 0c1.500-3.500 5-3 4.500-1S12 7 12 7Z"/>',
 }
+
+/** Íconos que se pueden poner en un link (nombre de ícono, etiqueta). */
+export const LINK_ICONS: [string, string][] = [
+  ['link', 'Link'], ['globe', 'Web'], ['store', 'Tienda'], ['bag', 'Bolsa'], ['card', 'Pago'], ['chat', 'Chat'], ['mail', 'Email'],
+  ['camera', 'Foto'], ['music', 'Música'], ['play', 'Video'], ['pin', 'Lugar'], ['calendar', 'Turnos'], ['star', 'Estrella'],
+  ['heart', 'Corazón'], ['gift', 'Regalo'], ['download', 'Descarga'], ['briefcase', 'Trabajo'], ['users', 'Gente'],
+]
 
 export const SOCIAL_ICON: Record<string, string> = {
   instagram: 'camera', tiktok: 'music', whatsapp: 'chat', youtube: 'play', facebook: 'users', web: 'globe', email: 'mail',
+  x: 'hash', threads: 'hash', linkedin: 'briefcase', telegram: 'send', spotify: 'music', twitch: 'video', pinterest: 'pin',
+  github: 'link', behance: 'palette', soundcloud: 'music', discord: 'chat', snapchat: 'camera', mercadolibre: 'store',
 }
 
 export function Icon({ name, className = 'i' }: { name: string; className?: string }) {

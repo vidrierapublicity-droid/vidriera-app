@@ -12,6 +12,7 @@ function fromLabel(s: string): string {
   if (/tiktok|^tt$/.test(s)) return 'tiktok'
   if (/whatsapp|^wa$|(^|\.)wa\.me$/.test(s)) return 'whatsapp'
   if (/google/.test(s)) return 'google'
+  if (/^qr$/.test(s)) return 'qr'
   return ''
 }
 

@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
-import { themeStyle } from '@/lib/themes'
+import { resolveBackground, themeStyle } from '@/lib/themes'
+import { parseEmbed } from '@/lib/embeds'
 import { illustrationSvg } from '@/lib/illustrations'
 import { NETWORKS, safeUrl, whatsappLink } from '@/lib/networks'
-import { mediaUrl, publicHost } from '@/lib/site'
+import { mediaUrl, publicHost, siteUrl } from '@/lib/site'
 import { initials, money } from '@/lib/format'
 import type { PublicBlock, PublicPageData, PublicProduct } from '@/lib/types'
-import { Icon, SOCIAL_ICON } from '@/components/icons'
+import { Icon, LINK_ICONS, SOCIAL_ICON } from '@/components/icons'
+import { ShareButton } from '@/components/share'
 import { LeadForm, StockNotify, Tracker } from '@/components/public-client'
 
 /**
@@ -20,10 +22,14 @@ export function PublicPage({ data, preview = false }: { data: PublicPageData; pr
   const settings = page.settings ?? {}
   const avatar = mediaUrl(page.avatar_path)
   const showBrand = !(settings.hideBrand && page.plan !== 'inicial')
+  // La foto de fondo es de los planes Pro y Negocio; en Inicial se ve el tema.
+  const design = page.plan === 'inicial' && page.design?.bgKind === 'image' ? { ...page.design, bgKind: null } : page.design
+  const bgImage = Boolean(resolveBackground(design)?.image)
 
   return (
-    <div className={preview ? 'pp' : 'pp pp--full'} style={themeStyle(page.design)}>
+    <div className={`pp${preview ? '' : ' pp--full'}${bgImage ? ' pp--bgimg' : ''}`} style={themeStyle(design)}>
       {preview ? null : <Tracker pageId={page.id} />}
+      <ShareButton variant="pp" url={`${siteUrl()}/${page.slug}`} name={page.name || page.slug} />
       <div className="pp-scroll">
         <main className="pp-col">
           <header className="pp-head">
@@ -38,7 +44,7 @@ export function PublicPage({ data, preview = false }: { data: PublicPageData; pr
           </header>
 
           {blocks.map((block) => (
-            <BlockView key={block.id} block={block} data={data} />
+            <BlockView key={block.id} block={block} data={data} preview={preview} />
           ))}
 
           {showBrand ? (
@@ -53,7 +59,7 @@ export function PublicPage({ data, preview = false }: { data: PublicPageData; pr
   )
 }
 
-function BlockView({ block, data }: { block: PublicBlock; data: PublicPageData }): ReactNode {
+function BlockView({ block, data, preview }: { block: PublicBlock; data: PublicPageData; preview: boolean }): ReactNode {
   const { page, products, integrations } = data
   const whatsapp = page.settings?.whatsapp ?? ''
 
@@ -82,18 +88,55 @@ function BlockView({ block, data }: { block: PublicBlock; data: PublicPageData }
     case 'link': {
       const url = safeUrl(block.data.url)
       if (!url) return null
+      const thumb = mediaUrl(block.data.image)
+      const icon = !thumb && block.data.icon && LINK_ICONS.some(([k]) => k === block.data.icon) ? block.data.icon : null
       return (
         <a
-          className={`pp-link ${block.data.featured ? 'is-featured' : ''}`}
+          className={`pp-link ${block.data.featured ? 'is-featured' : ''} ${thumb || icon ? 'has-lead' : ''}`}
           href={url}
           target="_blank"
           rel="noopener noreferrer"
           data-ev="click"
           data-b={block.id}
         >
+          {thumb ? <img className="pp-link-lead pp-link-img" src={thumb} alt="" loading="lazy" /> : null}
+          {icon ? <Icon name={icon} className="i pp-link-lead pp-link-ico" /> : null}
           <span>{block.data.title || url.replace(/^https?:\/\//, '')}</span>
           {block.data.featured ? <Icon name="arrowRight" /> : null}
         </a>
+      )
+    }
+
+    case 'embed': {
+      const e = parseEmbed(block.data.url)
+      if (!e) return null
+      const title = block.data.title?.trim()
+      if (preview) {
+        // En el editor no se carga el reproductor: alcanza con ver dónde queda.
+        return (
+          <section className="pp-embed" aria-label={title || e.label}>
+            <div className="pp-embed-frame is-ph" style={e.height ? { height: Math.min(e.height, 152) } : undefined}>
+              <Icon name={e.provider === 'spotify' ? 'music' : 'play'} />
+              <b>{e.label}</b>
+              {title ? <span>{title}</span> : null}
+            </div>
+          </section>
+        )
+      }
+      return (
+        <section className="pp-embed" aria-label={title || e.label}>
+          {title ? <h2 className="pp-embed-t">{title}</h2> : null}
+          <div className={`pp-embed-frame ${e.height ? 'is-fixed' : ''}`} style={e.height ? { height: e.height } : undefined}>
+            <iframe
+              src={e.src}
+              title={title || `${e.label}: reproductor`}
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        </section>
       )
     }
 

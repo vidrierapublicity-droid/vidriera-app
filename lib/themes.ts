@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Design } from '@/lib/types'
+import { mediaUrl } from '@/lib/site'
 
 // Mismos temas que el prototipo. Las fuentes llegan como variables CSS
 // desde next/font (ver app/[slug]/layout.tsx y app/layout.tsx).
@@ -60,7 +61,7 @@ export const THEMES: Record<string, Theme> = {
   },
 }
 
-const HEX = /^#[0-9a-fA-F]{6}$/
+export const HEX = /^#[0-9a-fA-F]{6}$/
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -82,9 +83,72 @@ export function resolveTheme(design: Design | null | undefined) {
   return { t, font, shape, style, accent }
 }
 
+/* ---------- Fondo propio (color, degradé o foto) ---------- */
+export type Background = { css: string; solid: string; dark: boolean; image: string | null; dim: number }
+
+/** Solo rutas de fotos subidas a esta misma página: nada de direcciones sueltas dentro del CSS. */
+const BG_PATH = /^pages\/[0-9a-fA-F-]{36}\/[\w.-]{1,100}$/
+
+export const GRADIENT_PRESETS: { label: string; a: string; b: string }[] = [
+  { label: 'Atardecer', a: '#FF9A62', b: '#E64FA0' },
+  { label: 'Mar', a: '#36D1DC', b: '#5B86E5' },
+  { label: 'Bosque', a: '#134E5E', b: '#71B280' },
+  { label: 'Lavanda', a: '#C9B6F2', b: '#F6D6FF' },
+  { label: 'Durazno', a: '#FFE3CF', b: '#FFB89A' },
+  { label: 'Noche', a: '#0F2027', b: '#2C5364' },
+]
+
+const mixHex = (a: string, b: string) =>
+  '#' + [1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')
+
+export function resolveBackground(d: Design | null | undefined): Background | null {
+  if (!d) return null
+  if (d.bgKind === 'color' && d.bgColor && HEX.test(d.bgColor)) {
+    return { css: d.bgColor, solid: d.bgColor, dark: readableInk(d.bgColor) === '#FFFFFF', image: null, dim: 0 }
+  }
+  if (d.bgKind === 'gradient' && d.bgColor && HEX.test(d.bgColor) && d.bgColor2 && HEX.test(d.bgColor2)) {
+    const angle = Math.min(360, Math.max(0, Math.round(Number(d.bgAngle ?? 160)) || 0))
+    return {
+      css: `linear-gradient(${angle}deg,${d.bgColor},${d.bgColor2})`, solid: d.bgColor,
+      dark: readableInk(mixHex(d.bgColor, d.bgColor2)) === '#FFFFFF', image: null, dim: 0,
+    }
+  }
+  if (d.bgKind === 'image' && d.bgImage && BG_PATH.test(d.bgImage)) {
+    const url = mediaUrl(d.bgImage)
+    if (!url) return null
+    const dim = Math.min(60, Math.max(0, Math.round(Number(d.bgDim ?? 30)) || 0))
+    const dark = d.bgText !== 'oscuro'
+    return { css: dark ? '#15171E' : '#EEF0F4', solid: dark ? '#15171E' : '#EEF0F4', dark, image: url, dim }
+  }
+  return null
+}
+
+// Con fondo propio, los textos y las tarjetas se adaptan para que siempre se lea.
+const TONE_DARK: Partial<Theme> = {
+  dark: true, ink: '#F5F1FF', muted: 'rgba(245,241,255,.82)', card: 'rgba(16,14,26,.62)', cardInk: '#F5F1FF',
+  btn: 'rgba(16,14,26,.62)', btnInk: '#F5F1FF', img: 'rgba(255,255,255,.1)', inputBg: '#171326', inputBorder: '#3B3352', blur: 'blur(12px)',
+}
+const TONE_LIGHT: Partial<Theme> = {
+  dark: false, ink: '#1A1D2B', muted: '#3F465A', card: 'rgba(255,255,255,.84)', cardInk: '#1A1D2B',
+  btn: 'rgba(255,255,255,.88)', btnInk: '#1A1D2B', img: '#E8EDF4', inputBg: '#FFFFFF', inputBorder: '#D2D7E1', blur: 'blur(12px)',
+}
+
 /** Variables CSS del tema para el contenedor .pp */
 export function themeStyle(design: Design | null | undefined): CSSProperties {
-  const { t, font, shape, style, accent } = resolveTheme(design)
+  const base = resolveTheme(design)
+  const { font, shape, style, accent } = base
+  const bg = resolveBackground(design)
+  let t: Theme = base.t
+  if (bg) {
+    const flips = bg.dark !== base.t.dark
+    t = { ...base.t, ...(bg.dark ? TONE_DARK : TONE_LIGHT) }
+    if (flips) {
+      t.border = bg.dark ? '1px solid rgba(255,255,255,.2)' : '1px solid rgba(255,255,255,.95)'
+      t.shadow = bg.dark ? '0 10px 24px -14px rgba(0,0,0,.5)' : '0 1px 2px rgba(26,29,43,.06),0 10px 24px -14px rgba(26,29,43,.3)'
+    }
+    t.bg = bg.css
+    t.bgSolid = bg.solid
+  }
   let btn = t.btn, btnInk = t.btnInk, border = t.border, shadow = t.shadow, blur = t.blur
   if (style === 'contorno') { btn = 'transparent'; btnInk = t.ink; border = `1.5px solid ${t.ink}`; shadow = 'none'; blur = 'none' }
   if (style === 'sombra') { border = `2px solid ${t.ink}`; shadow = `4px 4px 0 ${t.ink}` }
@@ -100,6 +164,10 @@ export function themeStyle(design: Design | null | undefined): CSSProperties {
     '--pp-img-bg': t.img, '--pp-input-bg': t.inputBg, '--pp-input-border': t.inputBorder, '--pp-input-ink': t.cardInk,
     '--pp-sheet-bg': t.sheet, '--pp-sheet-ink': t.sheetInk, '--pp-sheet-muted': t.sheetMuted, '--pp-good': t.good,
     colorScheme: t.dark ? 'dark' : 'light',
+  }
+  if (bg?.image) {
+    const veil = `rgba(0,0,0,${(bg.dim / 100).toFixed(2)})`
+    vars['--pp-bg-img'] = `linear-gradient(${veil},${veil}),url("${bg.image}")`
   }
   return vars as CSSProperties
 }

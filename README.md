@@ -5,7 +5,8 @@ App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 - **Base de datos Postgres** con seguridad por filas (RLS) en todas las tablas: cuentas, páginas, bloques, productos, pedidos, contactos, analítica anónima y auditoría.
 - **Registro, ingreso y recuperación de contraseña** con Supabase Auth.
 - **Panel del usuario** (`/panel`): sus páginas, números de los últimos 30 días, contactos y pedidos recientes, datos de la cuenta.
-- **Editor visual** (`/panel/editor/<id>`): bloques (links, redes, productos, formulario, cobro, texto), fotos, temas y colores, con vista previa en vivo y guardado automático.
+- **Editor visual** (`/panel/editor/<id>`): bloques (links con ícono o miniatura, redes, productos, formulario, cobro, texto, video o música de YouTube, Spotify y Vimeo), fotos, temas, colores y fondo propio (color, degradé o foto), con vista previa en vivo y guardado automático.
+- **QR y compartir:** cada página tiene un botón para compartir y un código QR descargable (el QR cuenta como origen «Código QR» en las estadísticas).
 - **Panel de administración** (`/admin`): usuarios, páginas, planes, suspensiones, contraseñas y auditoría.
 - **Página pública** (`/<link>`) rápida, renderizada en el servidor, con registro de visitas y formularios.
 - **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 56 comprobaciones).
@@ -181,6 +182,13 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 - Límite conocido: si en plan Inicial (5 productos) alguien borra un producto y agrega otro dentro de los mismos 2 segundos, la base puede rechazar ese guardado porque agrega antes de borrar; con borrar primero, esperar un instante y agregar después, funciona.
 
 ---
+
+**Paquete 1 (QR, embeds, fondos, redes).** Para activar el bloque «Video o música» hay que ejecutar una vez en el SQL Editor de Supabase `supabase/migrations/20261204000100_bloque_embed.sql` (la tabla de bloques solo aceptaba los tipos anteriores). Lo demás no necesita cambios en la base.
+
+- **QR:** `lib/qr.ts` es un generador propio (sin dependencias, nivel de corrección M, hasta ~200 caracteres). Está verificado con un lector real.
+- **Embeds:** `lib/embeds.ts` solo acepta YouTube, Spotify y Vimeo y arma la dirección del reproductor con identificadores validados. Nunca se usa tal cual lo que pega la persona. En el editor se muestra un recuadro en lugar de cargar el reproductor.
+- **Fondo propio:** se guarda en `design` (`bgKind`, `bgColor`, `bgColor2`, `bgAngle`, `bgImage`, `bgDim`, `bgText`). Con fondo propio los textos y las tarjetas cambian de tono según el brillo del fondo. **La foto de fondo es de los planes Pro y Negocio**: en Inicial la página muestra el fondo del tema.
+- **Redes:** ahora hay 20 (X, Threads, LinkedIn, Telegram, Spotify, Twitch, Pinterest, GitHub, Behance, SoundCloud, Discord, Snapchat y Mercado Libre, además de las anteriores). Si alguien pega el link completo en vez del usuario, se respeta.
 
 ## Estructura
 

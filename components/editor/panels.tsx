@@ -1,7 +1,7 @@
 'use client'
 import { useId } from 'react'
 import { Check, Field, ImageField } from '@/components/editor/ui'
-import { FONTS, SHAPES, THEMES, resolveTheme } from '@/lib/themes'
+import { FONTS, GRADIENT_PRESETS, HEX, SHAPES, THEMES, resolveTheme } from '@/lib/themes'
 import { initials } from '@/lib/format'
 import type { EDoc, Plan } from '@/lib/editor'
 import type { Design, PageSettings } from '@/lib/types'
@@ -63,7 +63,88 @@ function Seg<T extends string>({
   )
 }
 
-export function DesignPanel({ design, onChange }: { design: Design; onChange: (d: Design) => void }) {
+const BG_KEYS = ['bgKind', 'bgColor', 'bgColor2', 'bgAngle', 'bgImage', 'bgDim', 'bgText'] as const
+const pickBg = (d: Design): Design => Object.fromEntries(BG_KEYS.filter((k) => d[k] !== undefined).map((k) => [k, d[k]])) as Design
+
+const ANGLES = [{ value: '180', label: 'Arriba a abajo' }, { value: '160', label: 'Diagonal' }, { value: '90', label: 'Izquierda a derecha' }]
+
+function BackgroundPanel({ pageId, plan, design, patch }: { pageId: string; plan: Plan; design: Design; patch: (partial: Partial<Design>) => void }) {
+  const kind = design.bgKind ?? null
+  const color = (v: string | null | undefined, fallback: string) => (v && HEX.test(v) ? v : fallback)
+  const choose = (next: Design['bgKind']) => {
+    if (next === 'color') patch({ bgKind: 'color', bgColor: color(design.bgColor, '#F3E9DC') })
+    else if (next === 'gradient') patch({ bgKind: 'gradient', bgColor: color(design.bgColor, GRADIENT_PRESETS[0].a), bgColor2: color(design.bgColor2, GRADIENT_PRESETS[0].b), bgAngle: design.bgAngle ?? 160 })
+    else if (next === 'image') patch({ bgKind: 'image', bgDim: design.bgDim ?? 30, bgText: design.bgText ?? 'claro' })
+    else patch({ bgKind: null })
+  }
+  return (
+    <section className="card pad stack" aria-label="Fondo">
+      <div>
+        <h2 className="cc-title">Fondo</h2>
+        <p className="cc-sub">Un color, un degradé o una foto detrás de tu página. Los textos se ajustan solos para que se lean bien.</p>
+      </div>
+      <Seg
+        label="Tipo de fondo" value={kind}
+        options={[{ value: null, label: 'Del tema' }, { value: 'color', label: 'Color' }, { value: 'gradient', label: 'Degradé' }, { value: 'image', label: 'Foto' }]}
+        onChange={choose}
+      />
+
+      {kind === 'color' ? (
+        <div className="field">
+          <span className="label">Color</span>
+          <input className="ed-color" type="color" aria-label="Color de fondo" value={color(design.bgColor, '#F3E9DC')} onChange={(e) => patch({ bgColor: e.target.value.toUpperCase() })} />
+        </div>
+      ) : null}
+
+      {kind === 'gradient' ? (
+        <>
+          <div className="field">
+            <span className="label">Combinaciones</span>
+            <div className="ed-accents">
+              {GRADIENT_PRESETS.map((g) => (
+                <button
+                  key={g.label} type="button" className="ed-accent" aria-label={`Degradé ${g.label}`} title={g.label}
+                  style={{ background: `linear-gradient(135deg,${g.a},${g.b})` }}
+                  aria-pressed={design.bgColor?.toLowerCase() === g.a.toLowerCase() && design.bgColor2?.toLowerCase() === g.b.toLowerCase()}
+                  onClick={() => patch({ bgColor: g.a, bgColor2: g.b })}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="grid-f">
+            <div className="field">
+              <span className="label">Color de arriba</span>
+              <input className="ed-color" type="color" aria-label="Primer color del degradé" value={color(design.bgColor, GRADIENT_PRESETS[0].a)} onChange={(e) => patch({ bgColor: e.target.value.toUpperCase() })} />
+            </div>
+            <div className="field">
+              <span className="label">Color de abajo</span>
+              <input className="ed-color" type="color" aria-label="Segundo color del degradé" value={color(design.bgColor2, GRADIENT_PRESETS[0].b)} onChange={(e) => patch({ bgColor2: e.target.value.toUpperCase() })} />
+            </div>
+          </div>
+          <Seg label="Dirección" value={String(design.bgAngle ?? 160)} options={ANGLES} onChange={(v) => { if (v) patch({ bgAngle: Number(v) }) }} />
+        </>
+      ) : null}
+
+      {kind === 'image' ? (
+        <>
+          <ImageField pageId={pageId} path={design.bgImage ?? null} label="Foto de fondo" maxSide={1600} onChange={(bgImage) => patch({ bgImage })} />
+          {plan === 'inicial' ? <p className="hint">La foto de fondo es de los planes Pro y Negocio. Con el plan Inicial se muestra el fondo del tema.</p> : null}
+          <div className="field">
+            <label className="label" htmlFor="bg-dim">Oscurecer la foto <span className="muted">{design.bgDim ?? 30}%</span></label>
+            <input id="bg-dim" type="range" min={0} max={60} step={5} value={design.bgDim ?? 30} onChange={(e) => patch({ bgDim: Number(e.target.value) })} />
+          </div>
+          <Seg
+            label="Color del texto" value={design.bgText ?? 'claro'}
+            options={[{ value: 'claro', label: 'Claro' }, { value: 'oscuro', label: 'Oscuro' }]}
+            onChange={(v) => { if (v) patch({ bgText: v }) }}
+          />
+        </>
+      ) : null}
+    </section>
+  )
+}
+
+export function DesignPanel({ pageId, plan, design, onChange }: { pageId: string; plan: Plan; design: Design; onChange: (d: Design) => void }) {
   const current = resolveTheme(design)
   const themeKey = design.theme && THEMES[design.theme] ? design.theme : 'vidrio'
   const patch = (partial: Partial<Design>) => onChange({ ...design, ...partial })
@@ -79,8 +160,8 @@ export function DesignPanel({ design, onChange }: { design: Design; onChange: (d
           {Object.entries(THEMES).map(([key, t]) => (
             <button
               key={key} type="button" className="ed-theme" aria-pressed={themeKey === key}
-              // Al elegir un tema se limpian los ajustes sueltos, para que se vea tal cual fue pensado.
-              onClick={() => onChange({ theme: key })}
+              // Al elegir un tema se limpian los ajustes sueltos (menos el fondo propio), para que se vea tal cual fue pensado.
+              onClick={() => onChange({ theme: key, ...pickBg(design) })}
             >
               <span className="ed-theme-sw" style={{ background: t.bg }} aria-hidden="true">
                 <i className="ed-theme-dot" style={{ background: t.accent }} />
@@ -92,6 +173,8 @@ export function DesignPanel({ design, onChange }: { design: Design; onChange: (d
           ))}
         </div>
       </section>
+
+      <BackgroundPanel pageId={pageId} plan={plan} design={design} patch={patch} />
 
       <section className="card pad stack" aria-label="Personalizar">
         <h2 className="cc-title">Personalizar</h2>

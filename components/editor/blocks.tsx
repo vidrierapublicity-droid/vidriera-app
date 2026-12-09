@@ -1,13 +1,13 @@
 'use client'
 import type { ReactNode } from 'react'
-import { Icon } from '@/components/icons'
+import { Icon, LINK_ICONS } from '@/components/icons'
 import { Check, Field, Fold, IconBtn, ImageField } from '@/components/editor/ui'
 import { ILLUSTRATIONS, NETWORK_PLACEHOLDER, newProduct, move, toNumber, type EBlock, type EPaymentData, type EProduct } from '@/lib/editor'
 import { illustrationSvg } from '@/lib/illustrations'
 import { NETWORKS } from '@/lib/networks'
 import { money } from '@/lib/format'
 import { mediaUrl } from '@/lib/site'
-import type { FormData_, LinkData, ProductsData, SocialData, TextData } from '@/lib/types'
+import type { EmbedData, FormData_, LinkData, ProductsData, SocialData, TextData } from '@/lib/types'
 
 type SetData<D> = (partial: Partial<D>) => void
 
@@ -26,7 +26,7 @@ export type BlockActions = {
 }
 
 /* ---------------- Link ---------------- */
-function LinkFields({ data, set }: { data: LinkData; set: SetData<LinkData> }) {
+function LinkFields({ pageId, data, set }: { pageId: string; data: LinkData; set: SetData<LinkData> }) {
   return (
     <div className="stack">
       <Field label="Título del botón">
@@ -35,7 +35,33 @@ function LinkFields({ data, set }: { data: LinkData; set: SetData<LinkData> }) {
       <Field label="Dirección (URL)" hint="Pegá el link completo, por ejemplo https://mitienda.com">
         <input className="input" value={data.url ?? ''} maxLength={500} inputMode="url" autoCapitalize="off" spellCheck={false} placeholder="https://" onChange={(e) => set({ url: e.target.value })} />
       </Field>
+      <ImageField
+        pageId={pageId} path={data.image ?? null} label="Miniatura (opcional)" maxSide={256}
+        onChange={(image) => set({ image })}
+      />
+      {!data.image ? (
+        <Field label="Ícono (opcional)" hint="Se muestra a la izquierda del texto. Si subís una miniatura, se usa la miniatura.">
+          <select className="select" value={data.icon ?? ''} onChange={(e) => set({ icon: e.target.value || null })}>
+            <option value="">Sin ícono</option>
+            {LINK_ICONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </Field>
+      ) : null}
       <Check checked={Boolean(data.featured)} onChange={(featured) => set({ featured })}>Destacar (botón de color con flecha)</Check>
+    </div>
+  )
+}
+
+/* ---------------- Video o música ---------------- */
+function EmbedFields({ data, set }: { data: EmbedData; set: SetData<EmbedData> }) {
+  return (
+    <div className="stack">
+      <Field label="Link de YouTube, Spotify o Vimeo" hint="Pegá la dirección del video, la canción, la playlist o el podcast, tal como la copiás del navegador.">
+        <input className="input" value={data.url ?? ''} maxLength={500} inputMode="url" autoCapitalize="off" spellCheck={false} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => set({ url: e.target.value })} />
+      </Field>
+      <Field label="Título (opcional)">
+        <input className="input" value={data.title ?? ''} maxLength={80} placeholder="Ej: Mi último video" onChange={(e) => set({ title: e.target.value })} />
+      </Field>
     </div>
   )
 }
@@ -274,7 +300,8 @@ function ProductThumb({ p }: { p: EProduct }) {
 /* ---------------- Cuerpo de cada bloque ---------------- */
 export function BlockBody({ block, a }: { block: EBlock; a: BlockActions }): ReactNode {
   switch (block.type) {
-    case 'link': return <LinkFields data={block.data} set={(p) => a.setData(block.key, p)} />
+    case 'link': return <LinkFields pageId={a.pageId} data={block.data} set={(p) => a.setData(block.key, p)} />
+    case 'embed': return <EmbedFields data={block.data} set={(p) => a.setData(block.key, p)} />
     case 'social': return <SocialFields data={block.data} set={(p) => a.setData(block.key, p)} />
     case 'text': return <TextFields data={block.data} set={(p) => a.setData(block.key, p)} />
     case 'form': return <FormFields data={block.data} set={(p) => a.setData(block.key, p)} />

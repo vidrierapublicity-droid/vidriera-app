@@ -1,14 +1,31 @@
 import { digits } from '@/lib/format'
 
 const clean = (h: string) => h.trim().replace(/^@/, '')
+const isUrl = (h: string) => /^https?:\/\//i.test(h.trim())
+/** "usuario" -> "usuario"; "company/mi empresa" -> "company/mi%20empresa". Si pegan un link completo, se respeta. */
+const seg = (h: string) => clean(h).split('/').filter(Boolean).map(encodeURIComponent).join('/')
+const on = (base: string, prefix = '') => (h: string) => (isUrl(h) ? h.trim() : `${base}/${prefix}${seg(h)}`)
 
 export const NETWORKS: Record<string, { label: string; url: (handle: string) => string }> = {
-  instagram: { label: 'Instagram', url: (h) => `https://instagram.com/${clean(h)}` },
-  tiktok: { label: 'TikTok', url: (h) => `https://www.tiktok.com/@${clean(h)}` },
+  instagram: { label: 'Instagram', url: on('https://instagram.com') },
+  tiktok: { label: 'TikTok', url: on('https://www.tiktok.com', '@') },
   whatsapp: { label: 'WhatsApp', url: (h) => (digits(h) ? `https://wa.me/${digits(h)}` : '') },
-  youtube: { label: 'YouTube', url: (h) => `https://youtube.com/@${clean(h)}` },
-  facebook: { label: 'Facebook', url: (h) => `https://facebook.com/${clean(h)}` },
-  web: { label: 'Sitio web', url: (h) => (/^https?:\/\//i.test(h) ? h : `https://${h}`) },
+  youtube: { label: 'YouTube', url: on('https://youtube.com', '@') },
+  facebook: { label: 'Facebook', url: on('https://facebook.com') },
+  x: { label: 'X (Twitter)', url: on('https://x.com') },
+  threads: { label: 'Threads', url: on('https://www.threads.com', '@') },
+  linkedin: { label: 'LinkedIn', url: (h) => (isUrl(h) ? h.trim() : `https://www.linkedin.com/${clean(h).includes('/') ? '' : 'in/'}${seg(h)}`) },
+  telegram: { label: 'Telegram', url: on('https://t.me') },
+  spotify: { label: 'Spotify', url: on('https://open.spotify.com') },
+  twitch: { label: 'Twitch', url: on('https://twitch.tv') },
+  pinterest: { label: 'Pinterest', url: on('https://pinterest.com') },
+  github: { label: 'GitHub', url: on('https://github.com') },
+  behance: { label: 'Behance', url: on('https://behance.net') },
+  soundcloud: { label: 'SoundCloud', url: on('https://soundcloud.com') },
+  discord: { label: 'Discord', url: on('https://discord.gg') },
+  snapchat: { label: 'Snapchat', url: on('https://snapchat.com', 'add/') },
+  mercadolibre: { label: 'Mercado Libre', url: (h) => (isUrl(h) ? h.trim() : `https://${h.trim()}`) },
+  web: { label: 'Sitio web', url: (h) => (isUrl(h) ? h.trim() : `https://${h.trim()}`) },
   email: { label: 'Email', url: (h) => `mailto:${h.trim()}` },
 }
 
