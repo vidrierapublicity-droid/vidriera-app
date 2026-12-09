@@ -43,6 +43,8 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
     supabase.from('leads').select('id, name, email, whatsapp, form_label, source, status, created_at').order('created_at', { ascending: false }).limit(6),
     supabase.from('orders').select('id, number, customer_name, total, status, payment_method, created_at').order('created_at', { ascending: false }).limit(6),
   ])
+  const { data: domainsData } = await supabase.from('custom_domains').select('page_id, domain, status')
+  const domains = new Map<string, string>(((domainsData ?? []) as { page_id: string; domain: string; status: string }[]).filter((d) => d.status === 'activo').map((d) => [d.page_id, d.domain]))
   const leads = (leadsData ?? []) as LeadRow[]
   const orders = (ordersData ?? []) as OrderRow[]
   const account = pages[0]?.accounts ?? null
@@ -77,7 +79,8 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
                   <Link className="btn btn-primary" href={`/panel/editor/${p.id}`}><Icon name="pencil" /><span>Editar página</span></Link>
                   <Link className="btn" href={`/panel/estadisticas/${p.id}`}><Icon name="chart" /><span>Estadísticas</span></Link>
                   <a className="btn" href={`/${p.slug}`} target="_blank" rel="noopener noreferrer"><Icon name="external" /><span>Ver página</span></a>
-                  <ShareButton url={`${siteUrl()}/${p.slug}`} name={p.name || p.slug} label="QR" />
+                  <Link className="btn" href={`/panel/dominio/${p.id}`}><Icon name="globe" /><span>{domains.has(p.id) ? 'Dominio' : 'Dominio propio'}</span></Link>
+                  <ShareButton url={domains.has(p.id) ? `https://${domains.get(p.id)}` : `${siteUrl()}/${p.slug}`} name={p.name || p.slug} label="QR" />
                 </div>
               </div>
               {p.status === 'suspendida' && p.moderation_note ? <p className="notice notice-err">Suspendida por el equipo: {p.moderation_note}</p> : null}

@@ -723,3 +723,20 @@ textarea.pp-input{min-height:84px;resize:vertical}
 .st-export{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}
 .st-emptycard{display:grid;gap:10px;max-width:640px}
 .st-planhint{margin-top:14px}
+
+
+.px-bad{color:var(--bad-ink)}
+
+/* ---- dominio propio ---- */
+.dom-card{max-width:680px}
+.dom-ok,.dom-wait{display:inline-flex;align-items:center;gap:8px;font-weight:750;font-size:14px;margin:0}
+.dom-ok{color:var(--good-ink)}
+.dom-wait{color:var(--warn-ink)}
+.dom-ok .i,.dom-wait .i{width:18px;height:18px}
+.dom-domain{margin:0;font-size:16px;word-break:break-all}
+.dom-recs{display:flex;flex-direction:column;gap:10px}
+.dom-rec{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.dom-rec dl{display:flex;gap:24px;margin:0;flex-wrap:wrap}
+.dom-rec dt{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.dom-rec dd{margin:2px 0 0;font-size:15px;font-weight:700}
+.dom-actions{gap:10px;flex-wrap:wrap}

@@ -282,6 +282,103 @@ reset role;
 -- ---------------------------------------------------------------------
 -- Servidor (clave secreta): acciones del panel de admin
 -- ---------------------------------------------------------------------
+-- ---------------------------------------------------------------------
+-- Dominio propio (paquete 3)
+-- ---------------------------------------------------------------------
+reset role;
+select tests.as_service();
+insert into public.custom_domains (page_id, account_id, domain)
+select g.id, g.account_id, 'www.mika.com.ar' from public.pages g where g.slug = 'mika';
+-- (la cuenta de Mika venía de una prueba anterior en plan Inicial: acá la pasamos a Pro y al final se restituye)
+update public.accounts set plan = 'pro' where created_by = 'a0000000-0000-4000-8000-00000000000a';
+reset role;
+select tests.as_anon();
+select tests.ok(public.page_by_domain('www.mika.com.ar') is null, 'dominio propio: pendiente no muestra la página');
+select tests.ok((public.get_public_page('mika') -> 'page' -> 'domain') = 'null'::jsonb, 'dominio propio: pendiente no se informa en la página pública');
+reset role;
+select tests.as_service();
+update public.custom_domains set status = 'activo' where domain = 'www.mika.com.ar';
+reset role;
+select tests.as_anon();
+select tests.ok(public.page_by_domain('www.mika.com.ar') = 'mika', 'dominio propio: activo devuelve el link de la página');
+select tests.ok(public.page_by_domain('WWW.Mika.com.AR') = 'mika', 'dominio propio: la búsqueda no distingue mayúsculas');
+select tests.ok(public.page_by_domain('otro.com.ar') is null, 'dominio propio: uno desconocido no devuelve nada');
+select tests.ok(public.get_public_page('mika') -> 'page' ->> 'domain' = 'www.mika.com.ar', 'dominio propio: la página pública informa su dominio');
+do $$ begin
+  begin
+    perform * from public.custom_domains;
+    raise exception 'FALLÓ: anon leyó dominios';
+  exception when insufficient_privilege then raise notice 'ok · dominio propio: una visita anónima no lee la tabla';
+  end;
+end $$;
+reset role;
+
+select tests.login('a0000000-0000-4000-8000-00000000000a');
+select tests.ok((select count(*) = 1 from public.custom_domains), 'dominio propio: el dueño ve su dominio');
+do $$ begin
+  begin
+    insert into public.custom_domains (page_id, account_id, domain)
+    select g.id, g.account_id, 'otro.mika.com.ar' from public.pages g where g.slug = 'mika';
+    raise exception 'FALLÓ: un usuario creó un dominio desde el navegador';
+  exception when insufficient_privilege then raise notice 'ok · dominio propio: no se puede crear desde el navegador';
+  end;
+end $$;
+do $$ begin
+  begin
+    update public.custom_domains set status = 'activo';
+    raise exception 'FALLÓ: un usuario cambió el estado de un dominio';
+  exception when insufficient_privilege then raise notice 'ok · dominio propio: no se puede activar desde el navegador';
+  end;
+end $$;
+do $$ begin
+  begin
+    delete from public.custom_domains;
+    raise exception 'FALLÓ: un usuario borró un dominio desde el navegador';
+  exception when insufficient_privilege then raise notice 'ok · dominio propio: no se puede borrar desde el navegador';
+  end;
+end $$;
+reset role;
+
+select tests.login('b0000000-0000-4000-8000-00000000000b');
+select tests.ok((select count(*) = 0 from public.custom_domains), 'dominio propio: otra cuenta no ve el dominio ajeno');
+reset role;
+
+select tests.as_service();
+do $$ begin
+  begin
+    insert into public.custom_domains (page_id, account_id, domain)
+    select g.id, g.account_id, 'www.mika.com.ar' from public.pages g join public.accounts a on a.id = g.account_id
+    where a.created_by = 'b0000000-0000-4000-8000-00000000000b';
+    raise exception 'FALLÓ: se repitió un dominio';
+  exception when unique_violation then raise notice 'ok · dominio propio: un dominio no se repite entre páginas';
+  end;
+end $$;
+do $$ begin
+  begin
+    insert into public.custom_domains (page_id, account_id, domain)
+    select g.id, g.account_id, 'WWW.Lola.com.ar' from public.pages g join public.accounts a on a.id = g.account_id
+    where a.created_by = 'b0000000-0000-4000-8000-00000000000b';
+    raise exception 'FALLÓ: se guardó un dominio con mayúsculas';
+  exception when check_violation then raise notice 'ok · dominio propio: se guarda solo en minúsculas';
+  end;
+end $$;
+do $$ begin
+  begin
+    insert into public.custom_domains (page_id, account_id, domain)
+    select g.id, g.account_id, 'localhost' from public.pages g join public.accounts a on a.id = g.account_id
+    where a.created_by = 'b0000000-0000-4000-8000-00000000000b';
+    raise exception 'FALLÓ: se guardó un dominio inválido';
+  exception when check_violation then raise notice 'ok · dominio propio: rechaza nombres que no son dominios';
+  end;
+end $$;
+-- Si baja de plan, el dominio deja de mostrar la página
+update public.accounts set plan = 'inicial' where created_by = 'a0000000-0000-4000-8000-00000000000a';
+reset role;
+select tests.as_anon();
+select tests.ok(public.page_by_domain('www.mika.com.ar') is null, 'dominio propio: en plan Inicial deja de mostrar la página');
+select tests.ok((public.get_public_page('mika') -> 'page' -> 'domain') = 'null'::jsonb, 'dominio propio: en plan Inicial no se informa en la página pública');
+reset role;
+
 select tests.as_service();
 select tests.ok(public.admin_revoke_sessions('a0000000-0000-4000-8000-00000000000a') = 2, 'cerrar sesiones: 2 sesiones borradas');
 update public.pages set status = 'suspendida', moderation_note = 'Prueba' where slug = 'mika';

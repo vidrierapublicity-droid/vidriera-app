@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { FormData_ } from '@/lib/types'
+import Script from 'next/script'
 import { Icon } from '@/components/icons'
+import { firePixels, ga4Snippet, ga4Src, metaSnippet, tiktokSnippet, type PixelIds } from '@/lib/pixels'
 
 /* ---------- origen de la visita (se guarda para toda la sesión) ---------- */
 const key = (pageId: string) => `vid:origen:${pageId}`
@@ -19,6 +21,7 @@ export function visitOrigin(pageId: string): { r: string; q: string } {
 }
 
 export function sendEvent(pageId: string, type: string, extra: Record<string, string | number | undefined> = {}) {
+  firePixels(type)
   const body = JSON.stringify({ p: pageId, t: type, ...extra, ...visitOrigin(pageId) })
   try {
     if (navigator.sendBeacon?.('/api/e', new Blob([body], { type: 'application/json' }))) return
@@ -26,6 +29,22 @@ export function sendEvent(pageId: string, type: string, extra: Record<string, st
     /* sigue con fetch */
   }
   fetch('/api/e', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {})
+}
+
+/** Carga los píxeles que la persona configuró (solo en la página pública, nunca en la vista previa). */
+export function Pixels({ ids }: { ids: PixelIds }) {
+  return (
+    <>
+      {ids.meta ? <Script id="px-meta" strategy="afterInteractive">{metaSnippet(ids.meta)}</Script> : null}
+      {ids.ga4 ? (
+        <>
+          <Script id="px-ga4-src" src={ga4Src(ids.ga4)} strategy="afterInteractive" />
+          <Script id="px-ga4" strategy="afterInteractive">{ga4Snippet(ids.ga4)}</Script>
+        </>
+      ) : null}
+      {ids.tiktok ? <Script id="px-tiktok" strategy="afterInteractive">{tiktokSnippet(ids.tiktok)}</Script> : null}
+    </>
+  )
 }
 
 const counted = new Set<string>()
@@ -79,6 +98,7 @@ export function LeadForm({ pageId, blockId, data }: { pageId: string; blockId: s
         ...visitOrigin(pageId),
       })
       setState('sent')
+      firePixels('lead')
     } catch (err) {
       setState('idle')
       setError(err instanceof Error ? err.message : 'No se pudo enviar.')

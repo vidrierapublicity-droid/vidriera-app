@@ -26,7 +26,10 @@ export default function Privacidad() {
     },
     {
       h: 'Cookies',
-      p: ['Usamos únicamente las cookies necesarias para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento entre sitios.'],
+      p: [
+        'Vidriera usa únicamente las cookies necesarias para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento entre sitios.',
+        'Las personas con plan Pro o Negocio pueden activar en su propia página píxeles de Meta, Google Analytics o TikTok. En ese caso, esos servicios pueden usar cookies y recibir datos de quienes visitan esa página, según sus propias políticas. La decisión de activarlos y la responsabilidad de informarlo a sus visitas es de la persona dueña de la página; Vidriera no recibe esa información.',
+      ],
     },
     {
       h: 'Para qué usamos los datos',

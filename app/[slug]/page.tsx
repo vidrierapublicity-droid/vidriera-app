@@ -41,7 +41,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
-    openGraph: { title, description, images: image ? [image] : undefined, type: 'website' },
+    // Si tiene dominio propio, ese es el link "oficial" (evita contenido duplicado en Google)
+    alternates: page.domain ? { canonical: `https://${page.domain}` } : undefined,
+    openGraph: { title, description, images: image ? [image] : undefined, type: 'website', url: page.domain ? `https://${page.domain}` : undefined },
   }
 }
 

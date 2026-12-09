@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { Check, Field, ImageField } from '@/components/editor/ui'
 import { FONTS, GRADIENT_PRESETS, HEX, SHAPES, THEMES, resolveTheme } from '@/lib/themes'
 import { initials } from '@/lib/format'
+import { cleanPixelInput, isValidPixel } from '@/lib/pixels'
 import type { EDoc, Plan } from '@/lib/editor'
 import type { Design, PageSettings } from '@/lib/types'
 
@@ -252,6 +253,33 @@ export function SettingsPanel({ settings, plan, onChange }: { settings: PageSett
         <Field label={<>Descripción <span className="muted">{(settings.seoDesc ?? '').length}/160</span></>}>
           <textarea className="textarea" rows={2} value={settings.seoDesc ?? ''} maxLength={160} onChange={(e) => onChange({ seoDesc: e.target.value })} />
         </Field>
+      </section>
+
+      <section className="card pad stack" aria-label="Seguimiento">
+        <div>
+          <h2 className="cc-title">Píxeles de seguimiento</h2>
+          <p className="cc-sub">Medí tus anuncios y armá audiencias con Meta, Google y TikTok. Se cargan solo en tu página publicada.</p>
+        </div>
+        {plan === 'inicial' ? <p className="hint">Disponible en los planes Pro y Negocio.</p> : null}
+        {([
+          ['meta', 'metaPixel', 'Píxel de Meta (Facebook e Instagram)', '1234567890123456', 'Solo los números. Lo encontrás en el Administrador de eventos de Meta.'],
+          ['ga4', 'ga4Id', 'Google Analytics 4', 'G-XXXXXXXXXX', 'El ID de medición empieza con G-.'],
+          ['tiktok', 'tiktokPixel', 'Píxel de TikTok', 'C1ABC2DEF3GHI4JKL5MN', 'Lo encontrás en TikTok Ads, en Eventos.'],
+        ] as const).map(([kind, key, label, ph, hint]) => {
+          const value = String(settings[key] ?? '')
+          const bad = value !== '' && !isValidPixel(kind, value)
+          return (
+            <Field key={key} label={label} hint={bad ? <span className="px-bad">Ese ID no parece válido: no se va a cargar. {hint}</span> : hint}>
+              <input
+                className="input" value={value} maxLength={400} placeholder={ph} disabled={plan === 'inicial'} autoCapitalize="off" spellCheck={false}
+                aria-invalid={bad || undefined}
+                onChange={(e) => onChange({ [key]: e.target.value } as Partial<PageSettings>)}
+                onBlur={(e) => onChange({ [key]: cleanPixelInput(kind, e.target.value) } as Partial<PageSettings>)}
+              />
+            </Field>
+          )
+        })}
+        <p className="hint">Vos sos responsable de usar estos servicios según la ley y de avisar a tus visitas, por ejemplo en tu política de privacidad.</p>
       </section>
 
       <section className="card pad stack" aria-label="Marca">

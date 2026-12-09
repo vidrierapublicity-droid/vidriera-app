@@ -10,7 +10,7 @@ App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 - **QR y compartir:** cada página tiene un botón para compartir y un código QR descargable (el QR cuenta como origen «Código QR» en las estadísticas).
 - **Panel de administración** (`/admin`): usuarios, páginas, planes, suspensiones, contraseñas y auditoría.
 - **Página pública** (`/<link>`) rápida, renderizada en el servidor, con registro de visitas y formularios.
-- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 60 comprobaciones).
+- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 77 comprobaciones).
 
 ---
 
@@ -199,6 +199,14 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 - **CSV:** separado con `;` y con BOM, que es lo que abre bien Excel en español. Los textos que empiezan con `=`, `+`, `-` o `@` se escapan para que no se tomen como fórmulas.
 - **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 60 comprobaciones (4 nuevas para las estadísticas v2).
 
+**Paquete 3 (píxeles y dominio propio).** Ejecutá una vez en el SQL Editor `supabase/migrations/20261211000100_dominio_propio.sql`: crea la tabla `custom_domains`, la función `page_by_domain` y agrega el dominio a `get_public_page`. Es idempotente.
+
+- **Píxeles (planes Pro y Negocio):** en Ajustes de cada página, ID del píxel de Meta, de Google Analytics 4 y de TikTok. Se guardan en `settings` de la página (sin migración). Los ID se validan con expresiones estrictas antes de entrar en ningún script; se pueden pegar con el código completo y se limpian solos. Los scripts se cargan solo en la página pública publicada, no en la vista previa. Eventos que se envían: clic en link o red, ver producto, agregar al carrito, pedido por WhatsApp y formulario enviado. Si la página no tiene ID, usa el de `integrations` de la cuenta. La política de privacidad ya aclara que esos servicios los activa y responde la persona dueña de la página. Código: `lib/pixels.ts`.
+- **Dominio propio (Pro: 1; Negocio: 1 por página):** en Mis páginas → «Dominio propio». El servidor agrega el dominio al proyecto de Vercel con su API, la persona crea el registro DNS que se le muestra y «Revisar ahora» lo activa cuando Vercel confirma que el dominio está verificado y bien apuntado. El `proxy.ts` mira el host: si no es el de Vidriera, busca la página con `page_by_domain` y muestra su página en `/`; las demás rutas redirigen al sitio de Vidriera. El dominio pendiente de una cuenta se puede pisar a las 24 horas, para que nadie «reserve» un dominio ajeno. Si la cuenta baja a Inicial, el dominio deja de mostrar la página. Código: `lib/domains.ts`, `lib/vercel-domains.ts`, `app/panel/dominio`.
+  - **Variables de entorno nuevas (en Vercel):** `VERCEL_API_TOKEN` (Settings → Tokens de tu cuenta de Vercel), `VERCEL_PROJECT_ID` (proyecto → Settings → General) y, si el proyecto está en un equipo, `VERCEL_TEAM_ID`. Sin ellas, la pantalla avisa que la función no está activada.
+  - **Vercel Pro:** agregar dominios de clientes por API y cobrar el servicio requiere un plan de Vercel que lo permita (el plan Hobby es no comercial).
+- **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 77 comprobaciones (17 nuevas del dominio propio).
+
 ## Estructura
 
 ```
@@ -213,10 +221,11 @@ app/
   api/e              registro de visitas y clics
   api/leads          formularios y avisos de stock
   api/editor/[id]    leer y guardar una página completa (para el editor visual)
+  panel/dominio/[id] conectar un dominio propio
 components/          formularios, página pública, íconos
 components/editor/  pantallas del editor (bloques, diseño, ajustes, fotos)
 lib/                 clientes de Supabase, permisos, auditoría, temas, formato
-proxy.ts             refresca la sesión y protege rutas (reemplaza a middleware.ts en Next 16)
+proxy.ts             refresca la sesión, protege rutas y atiende los dominios propios (reemplaza a middleware.ts en Next 16)
 scripts/             crear administradores y cargar datos de ejemplo
 supabase/
   migrations/        esquema completo, funciones, políticas y almacenamiento de fotos
@@ -227,4 +236,3 @@ supabase/
 ## Qué sigue
 
 1. **Cobros:** checkout con Mercado Pago y webhooks. Las tablas de pedidos, ítems, estados y secretos ya están.
-2. **Integraciones:** Meta Pixel y Google Analytics 4 por página, dominios propios.

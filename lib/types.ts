@@ -26,6 +26,10 @@ export type PageSettings = {
   seoDesc?: string
   hideBrand?: boolean
   timezone?: string
+  /** Píxeles de seguimiento (planes Pro y Negocio) */
+  metaPixel?: string
+  ga4Id?: string
+  tiktokPixel?: string
 }
 
 export type LinkData = {
@@ -82,6 +86,8 @@ export type PublicPageData = {
     avatar_path: string | null
     design: Design
     settings: PageSettings
+    /** Dominio propio activo (por ejemplo www.micafe.com.ar), si tiene. */
+    domain?: string | null
     plan: 'inicial' | 'pro' | 'negocio'
   }
   blocks: PublicBlock[]

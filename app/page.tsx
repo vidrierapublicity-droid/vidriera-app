@@ -25,13 +25,13 @@ const FEATURES = [
 
 const PLANS = [
   { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', items: ['1 página', 'Hasta 5 productos', 'Estadísticas de 7 días', 'Formularios y pedidos por WhatsApp'] },
-  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 90 días', 'Foto de fondo propia', 'Sin la marca Vidriera'] },
-  { name: 'Negocio', tag: 'Para varias marcas', price: 'Pronto', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Sin la marca Vidriera'] },
+  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 90 días', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
+  { name: 'Negocio', tag: 'Para varias marcas', price: 'Pronto', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Un dominio propio por página y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
 ]
 
 const FAQ = [
   { q: '¿Cuánto cuesta?', a: 'Empezar es gratis y arrancás con 14 días del plan Pro para probar todo. Después tu cuenta pasa al plan Inicial, que es gratis y tiene 1 página y hasta 5 productos. Los planes Pro y Negocio con más páginas y productos sin límite llegan pronto.' },
-  { q: '¿Necesito tener un dominio propio?', a: 'No. Tu página vive en tu propio link, con tu nombre. Más adelante vas a poder conectar un dominio propio.' },
+  { q: '¿Necesito tener un dominio propio?', a: 'No. Tu página vive en tu propio link, con tu nombre. Si más adelante querés usar tu propio dominio (por ejemplo www.micafe.com.ar), podés conectarlo desde el panel con los planes Pro y Negocio.' },
   { q: '¿Cómo recibo los pedidos?', a: 'Por WhatsApp. Cargás tu número una vez y cada producto tiene un botón que te abre el chat con el pedido escrito. El cobro online con Mercado Pago está en camino.' },
   { q: '¿Puedo cambiar el diseño cuando quiera?', a: 'Sí, las veces que quieras. Los cambios se publican al instante y los ves en vivo mientras los hacés.' },
   { q: '¿Qué pasa si me equivoco con el link?', a: 'Podés cambiarlo desde tu panel cuando quieras. Elegí uno corto y fácil de decir en voz alta.' },
@@ -107,7 +107,7 @@ export default async function Home() {
               </article>
             ))}
           </div>
-          <p className="lp-soon"><span className="pill t-info">Pronto</span> Cobro online con Mercado Pago, dominio propio y pixel de Meta y Google Analytics.</p>
+          <p className="lp-soon"><span className="pill t-info">Pronto</span> Cobro online con Mercado Pago.</p>
         </section>
 
         <section className="wrap lp-sec" id="planes">

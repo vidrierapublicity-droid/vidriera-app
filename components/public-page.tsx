@@ -8,7 +8,8 @@ import { initials, money } from '@/lib/format'
 import type { PublicBlock, PublicPageData, PublicProduct } from '@/lib/types'
 import { Icon, LINK_ICONS, SOCIAL_ICON } from '@/components/icons'
 import { ShareButton } from '@/components/share'
-import { LeadForm, StockNotify, Tracker } from '@/components/public-client'
+import { LeadForm, Pixels, StockNotify, Tracker } from '@/components/public-client'
+import { pixelIds } from '@/lib/pixels'
 
 /**
  * Página pública (vidriera.link/<slug>), renderizada en el servidor.
@@ -25,11 +26,13 @@ export function PublicPage({ data, preview = false }: { data: PublicPageData; pr
   // La foto de fondo es de los planes Pro y Negocio; en Inicial se ve el tema.
   const design = page.plan === 'inicial' && page.design?.bgKind === 'image' ? { ...page.design, bgKind: null } : page.design
   const bgImage = Boolean(resolveBackground(design)?.image)
+  const pixels = preview ? {} : pixelIds(settings, data.integrations, page.plan)
 
   return (
     <div className={`pp${preview ? '' : ' pp--full'}${bgImage ? ' pp--bgimg' : ''}`} style={themeStyle(design)}>
       {preview ? null : <Tracker pageId={page.id} />}
-      <ShareButton variant="pp" url={`${siteUrl()}/${page.slug}`} name={page.name || page.slug} />
+      {preview ? null : <Pixels ids={pixels} />}
+      <ShareButton variant="pp" url={page.domain ? `https://${page.domain}` : `${siteUrl()}/${page.slug}`} name={page.name || page.slug} />
       <div className="pp-scroll">
         <main className="pp-col">
           <header className="pp-head">
