@@ -10,7 +10,7 @@ App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 - **QR y compartir:** cada página tiene un botón para compartir y un código QR descargable (el QR cuenta como origen «Código QR» en las estadísticas).
 - **Panel de administración** (`/admin`): usuarios, páginas, planes, suspensiones, contraseñas y auditoría.
 - **Página pública** (`/<link>`) rápida, renderizada en el servidor, con registro de visitas y formularios.
-- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 77 comprobaciones).
+- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 82 comprobaciones).
 
 ---
 
@@ -135,7 +135,7 @@ Crea usuarios `@example.com` con páginas, 60 días de visitas, pedidos y contac
 Dos funciones para programar con Cron de Supabase (**Integrations → Cron**) o por SQL:
 
 - `expire_trials()` pasa a plan Inicial las cuentas con la prueba vencida. Una vez por día.
-- `purge_old_events(p_days)` borra de la tabla de eventos (visitas, clicks, etc.) lo más viejo que `p_days` (por defecto 400, nunca menos de 180: el panel compara hasta 90 días contra los 90 anteriores). Sin esto la tabla crece para siempre y las estadísticas se van poniendo más lentas. Con una vez por semana alcanza.
+- `purge_old_events(p_days)` borra de la tabla de eventos (visitas, clicks, etc.) lo más viejo que `p_days` (por defecto 800, nunca menos de 365: el panel compara hasta 1 año contra el año anterior). Sin esto la tabla crece para siempre y las estadísticas se van poniendo más lentas. Con una vez por semana alcanza.
 
 ```sql
 select cron.schedule('vencer-pruebas', '10 6 * * *', $$select public.expire_trials()$$);
@@ -193,7 +193,7 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 
 **Paquete 2 (estadísticas).** Ejecutá una vez en el SQL Editor de Supabase `supabase/migrations/20261209000100_estadisticas_v2.sql`. Reemplaza la función `page_stats` por una versión que además cuenta los toques en «Pedir por WhatsApp» (también por día y por bloque), los formularios por día, los visitantes del período anterior y el detalle por producto. Todo lo que ya devolvía queda igual. Si el código se publica antes que el SQL, la pantalla funciona igual y simplemente no muestra esos números nuevos.
 
-- **Historial por plan:** el período se elige entre 7, 30, 90 y 365 días, hasta lo que permita el plan (Inicial 7, Pro 90, Negocio 365; el tope real lo pone la base en `plan_limits()`). Los períodos que el plan no alcanza se ven bloqueados con el nombre del plan que los habilita.
+- **Historial por plan:** el período se elige entre última semana, 1, 3 y 6 meses y 1 año, hasta lo que permita el plan (Inicial 1 mes, Pro 6 meses, Negocio 1 año, o sea 30, 180 y 365 días; el tope real lo pone la base en `plan_limits()`). Los períodos que el plan no alcanza se ven bloqueados con el nombre del plan que los habilita.
 - **Gráficos:** son SVG propios, sin librerías. Colores validados para daltonismo y modo oscuro; cada gráfico tiene su valor visible, tooltip al pasar el mouse y, el de líneas, recorrido con las flechas y vista de tabla.
 - **Visitantes:** el identificador anónimo cambia todos los días, así que una misma persona cuenta una vez por día.
 - **CSV:** separado con `;` y con BOM, que es lo que abre bien Excel en español. Los textos que empiezan con `=`, `+`, `-` o `@` se escapan para que no se tomen como fórmulas.
@@ -206,6 +206,12 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
   - **Variables de entorno nuevas (en Vercel):** `VERCEL_API_TOKEN` (Settings → Tokens de tu cuenta de Vercel), `VERCEL_PROJECT_ID` (proyecto → Settings → General) y, si el proyecto está en un equipo, `VERCEL_TEAM_ID`. Sin ellas, la pantalla avisa que la función no está activada.
   - **Vercel Pro:** agregar dominios de clientes por API y cobrar el servicio requiere un plan de Vercel que lo permita (el plan Hobby es no comercial).
 - **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 77 comprobaciones (17 nuevas del dominio propio).
+
+**Ajustes posteriores (historial en meses y programar links).** Ejecutá una vez `supabase/migrations/20261228000100_historial_en_meses.sql`.
+
+- **Historial de estadísticas en meses:** Inicial 1 mes (30 días), Pro 6 meses (180) y Negocio 1 año (365). El selector de la pantalla pasa a «Última semana, 1 mes, 3 meses, 6 meses, 1 año» y las tarjetas comparan «vs. el mes anterior». La migración cambia `plan_limits()` y deja `purge_old_events` en 800 días por defecto (mínimo 365) para que «1 año contra el año anterior» tenga datos.
+- **Programar bloques:** cada bloque tiene «Programar» con «Mostrar desde» y «Dejar de mostrar», en hora de Argentina (o la zona de la página). Se guarda como fecha exacta y la base ya filtraba por esas fechas, así que no necesita migración. La página pública se actualiza con su caché (hasta 5 minutos). Código: `lib/schedule.ts`, `components/editor/schedule.tsx`.
+- **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 82 comprobaciones (5 nuevas del historial).
 
 ## Estructura
 

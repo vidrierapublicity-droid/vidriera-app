@@ -6,7 +6,7 @@ import { StatsDashboard } from '@/components/stats/dashboard'
 import { UUID_RE } from '@/lib/analytics'
 import { requireUser } from '@/lib/auth'
 import { PLAN_LABEL, type PageStats } from '@/lib/types'
-import { PERIODS, STATS_DAYS, blockLabel, pickDays, planFor } from '@/lib/stats'
+import { PERIODS, STATS_DAYS, blockLabel, periodLabel, pickDays, planFor } from '@/lib/stats'
 import { publicHost, siteUrl } from '@/lib/site'
 import { createClient } from '@/lib/supabase/server'
 
@@ -60,11 +60,11 @@ export default async function StatsPage({
           {PERIODS.map((d) =>
             d <= maxDays ? (
               <Link key={d} href={`/panel/estadisticas/${pageId}?dias=${d}`} aria-current={d === days ? 'page' : undefined} className={d === days ? 'is-on' : ''}>
-                {d === 365 ? '1 año' : `${d} días`}
+                {periodLabel(d)}
               </Link>
             ) : (
-              <span key={d} className="is-locked" aria-disabled="true" title={`Con el plan ${planFor(d)} podés ver ${d === 365 ? 'hasta 1 año' : `${d} días`} de historial`}>
-                {d === 365 ? '1 año' : `${d} días`} <small>{planFor(d)}</small>
+              <span key={d} className="is-locked" aria-disabled="true" title={`Con el plan ${planFor(d)} podés ver hasta ${periodLabel(d)} de historial`}>
+                {periodLabel(d)} <small>{planFor(d)}</small>
               </span>
             ),
           )}
@@ -75,7 +75,7 @@ export default async function StatsPage({
 
       {maxDays < 365 ? (
         <p className="hint st-planhint">
-          Tu plan {PLAN_LABEL[plan] ?? plan} guarda {maxDays} días de historial. {maxDays < 90 ? 'Pro llega a 90 días y Negocio a 1 año.' : 'Negocio llega a 1 año.'}
+          Tu plan {PLAN_LABEL[plan] ?? plan} guarda {periodLabel(maxDays).toLowerCase()} de historial. {maxDays < 180 ? 'Pro llega a 6 meses y Negocio a 1 año.' : 'Negocio llega a 1 año.'}
         </p>
       ) : null}
     </>

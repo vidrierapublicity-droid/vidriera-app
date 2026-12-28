@@ -4,8 +4,7 @@ import { Icon } from '@/components/icons'
 import { ShareButton } from '@/components/share'
 import { int, money, pct } from '@/lib/format'
 import {
-  DEVICE_LABEL, DOW_NAMES, DOW_SHORT, bucket, buildCsv, delta, niceScale, peakHour, sourceLabel, type CsvNames, type Delta,
-} from '@/lib/stats'
+  DEVICE_LABEL, DOW_NAMES, DOW_SHORT, bucket, buildCsv, delta, niceScale, peakHour, sourceLabel, type CsvNames, type Delta, previousLabel } from '@/lib/stats'
 import type { PageStats } from '@/lib/types'
 
 /* ------------------------------------------------------------------ */
@@ -346,7 +345,7 @@ export function StatsDashboard({ stats, title, slug, url, names }: { stats: Page
   const offTip = () => setTip(null)
 
   const t = stats.totals, p = stats.previous
-  const versus = `vs. ${stats.days === 1 ? 'el día' : `${stats.days} días`} anteriores`
+  const versus = previousLabel(stats.days)
   const by = stats.by_day
   const series = (k: 'visits' | 'clicks' | 'contacts' | 'leads' | 'orders') => by.map((d) => Number(d[k] ?? 0))
   const hasContacts = t.contacts !== undefined

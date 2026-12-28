@@ -379,6 +379,42 @@ select tests.ok(public.page_by_domain('www.mika.com.ar') is null, 'dominio propi
 select tests.ok((public.get_public_page('mika') -> 'page' -> 'domain') = 'null'::jsonb, 'dominio propio: en plan Inicial no se informa en la página pública');
 reset role;
 
+-- ---------------------------------------------------------------------
+-- Historial de estadísticas en meses (1 mes · 6 meses · 1 año)
+-- ---------------------------------------------------------------------
+select tests.ok((public.plan_limits('inicial') ->> 'stats_days')::int = 30
+                and (public.plan_limits('pro') ->> 'stats_days')::int = 180
+                and (public.plan_limits('negocio') ->> 'stats_days')::int = 365,
+                'historial: Inicial 30 días, Pro 180 y Negocio 365');
+select tests.login('a0000000-0000-4000-8000-00000000000a');
+select tests.ok((public.page_stats((select id from public.pages where slug = 'mika'), 365) ->> 'days')::int = 30,
+                'historial: en plan Inicial pedir 1 año devuelve 1 mes');
+reset role;
+select tests.as_service();
+update public.accounts set plan = 'pro' where created_by = 'a0000000-0000-4000-8000-00000000000a';
+reset role;
+select tests.login('a0000000-0000-4000-8000-00000000000a');
+select tests.ok((public.page_stats((select id from public.pages where slug = 'mika'), 365) ->> 'days')::int = 180,
+                'historial: en plan Pro pedir 1 año devuelve 6 meses');
+reset role;
+select tests.as_service();
+update public.accounts set plan = 'negocio' where created_by = 'a0000000-0000-4000-8000-00000000000a';
+reset role;
+select tests.login('a0000000-0000-4000-8000-00000000000a');
+select tests.ok((public.page_stats((select id from public.pages where slug = 'mika'), 365) ->> 'days')::int = 365,
+                'historial: en plan Negocio se ve 1 año');
+reset role;
+select tests.as_service();
+update public.accounts set plan = 'inicial' where created_by = 'a0000000-0000-4000-8000-00000000000a';
+do $$ begin
+  begin
+    perform public.purge_old_events(300);
+    raise exception 'FALLÓ: la limpieza aceptó borrar casi todo el historial';
+  exception when invalid_parameter_value then raise notice 'ok · limpieza: no borra lo que el panel compara (mínimo 365 días)';
+  end;
+end $$;
+reset role;
+
 select tests.as_service();
 select tests.ok(public.admin_revoke_sessions('a0000000-0000-4000-8000-00000000000a') = 2, 'cerrar sesiones: 2 sesiones borradas');
 update public.pages set status = 'suspendida', moderation_note = 'Prueba' where slug = 'mika';

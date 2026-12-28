@@ -24,8 +24,8 @@ const FEATURES = [
 ]
 
 const PLANS = [
-  { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', items: ['1 página', 'Hasta 5 productos', 'Estadísticas de 7 días', 'Formularios y pedidos por WhatsApp'] },
-  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 90 días', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
+  { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', items: ['1 página', 'Hasta 5 productos', 'Estadísticas del último mes', 'Formularios y pedidos por WhatsApp'] },
+  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 6 meses', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
   { name: 'Negocio', tag: 'Para varias marcas', price: 'Pronto', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Un dominio propio por página y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
 ]
 

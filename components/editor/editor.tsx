@@ -7,6 +7,8 @@ import { PublicPage } from '@/components/public-page'
 import { BlockBody, type BlockActions } from '@/components/editor/blocks'
 import { DesignPanel, ProfilePanel, SettingsPanel } from '@/components/editor/panels'
 import { Fold, IconBtn } from '@/components/editor/ui'
+import { SchedulePanel } from '@/components/editor/schedule'
+import { scheduleLabel, scheduleState } from '@/lib/schedule'
 import { ShareButton } from '@/components/share'
 import {
   BLOCK_META, BLOCK_TYPES, blockSummary, blockWarning, docFromApi, mapIds, move, newBlock, toPayload, toPublicData,
@@ -226,11 +228,11 @@ export function Editor({ pageId, slug, status, plan, lockedReason, initial }: Pr
                           key={b.key}
                           open={Boolean(open[b.key])}
                           onToggle={() => actions.toggle(b.key)}
-                          off={!b.visible}
+                          off={!b.visible || scheduleState(b.starts_at, b.ends_at) === 'waiting' || scheduleState(b.starts_at, b.ends_at) === 'ended'}
                           warn={warn}
                           lead={<span className="ed-ico"><Icon name={meta.icon} /></span>}
                           title={meta.label}
-                          sub={`${blockSummary(b)}${b.visible ? '' : ' · oculto'}`}
+                          sub={`${blockSummary(b)}${b.visible ? '' : ' · oculto'}${scheduleLabel(b.starts_at, b.ends_at, doc.settings.timezone) ? ` · ${scheduleLabel(b.starts_at, b.ends_at, doc.settings.timezone)}` : ''}`}
                           actions={
                             <>
                               <IconBtn label={b.visible ? 'Ocultar bloque' : 'Mostrar bloque'} icon={b.visible ? 'eye' : 'eyeOff'} onClick={() => setBlocks((l) => l.map((x) => (x.key === b.key ? { ...x, visible: !x.visible } : x)))} />
@@ -244,6 +246,10 @@ export function Editor({ pageId, slug, status, plan, lockedReason, initial }: Pr
                           }
                         >
                           <BlockBody block={b} a={actions} />
+                          <SchedulePanel
+                            starts={b.starts_at} ends={b.ends_at} tz={doc.settings.timezone}
+                            onChange={(next) => setBlocks((l) => l.map((x) => (x.key === b.key ? { ...x, ...next } : x)))}
+                          />
                         </Fold>
                       )
                     })}

@@ -740,3 +740,14 @@ textarea.pp-input{min-height:84px;resize:vertical}
 .dom-rec dt{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .dom-rec dd{margin:2px 0 0;font-size:15px;font-weight:700}
 .dom-actions{gap:10px;flex-wrap:wrap}
+
+/* ---- programar bloques ---- */
+.ed-sched{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:10px}
+.ed-sched-h{display:flex;align-items:center;gap:8px;margin:0;font-weight:750;font-size:14px}
+.ed-sched-h .i{width:16px;height:16px}
+.ed-sched-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.ed-sched-row{grid-template-columns:1fr}}
+.ed-sched-state{margin:0;font-size:13px;font-weight:650}
+.ed-sched-state.is-waiting{color:var(--warn-ink)}
+.ed-sched-state.is-ended{color:var(--muted)}
+.ed-sched-state.is-live{color:var(--good-ink)}

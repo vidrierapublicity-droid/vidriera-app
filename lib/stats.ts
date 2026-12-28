@@ -2,14 +2,39 @@
 import type { PageStats } from '@/lib/types'
 import { SOURCE_LABEL } from '@/lib/types'
 
-/** Días de historial por plan: igual que plan_limits() en la base. */
-export const STATS_DAYS: Record<string, number> = { inicial: 7, pro: 90, negocio: 365 }
-export const PERIODS = [7, 30, 90, 365] as const
+/** Días de historial por plan: igual que plan_limits() en la base (Inicial 1 mes, Pro 6 meses, Negocio 1 año). */
+export const STATS_DAYS: Record<string, number> = { inicial: 30, pro: 180, negocio: 365 }
+export const PERIODS = [7, 30, 90, 180, 365] as const
 
-export const planFor = (days: number) => (days <= 7 ? 'Inicial' : days <= 90 ? 'Pro' : 'Negocio')
+export const planFor = (days: number) => (days <= 30 ? 'Inicial' : days <= 180 ? 'Pro' : 'Negocio')
+
+/** Cómo se llama cada período en pantalla. */
+export function periodLabel(days: number): string {
+  switch (days) {
+    case 7: return 'Última semana'
+    case 30: return '1 mes'
+    case 90: return '3 meses'
+    case 180: return '6 meses'
+    case 365: return '1 año'
+    default: return `${days} días`
+  }
+}
+
+/** "vs. el mes anterior", para la comparación de las tarjetas. */
+export function previousLabel(days: number): string {
+  switch (days) {
+    case 1: return 'vs. el día anterior'
+    case 7: return 'vs. la semana anterior'
+    case 30: return 'vs. el mes anterior'
+    case 90: return 'vs. los 3 meses anteriores'
+    case 180: return 'vs. los 6 meses anteriores'
+    case 365: return 'vs. el año anterior'
+    default: return `vs. los ${days} días anteriores`
+  }
+}
 
 export function pickDays(raw: string | undefined, plan: string): number {
-  const max = STATS_DAYS[plan] ?? 7
+  const max = STATS_DAYS[plan] ?? 30
   const asked = Number(raw)
   const want = (PERIODS as readonly number[]).includes(asked) ? asked : 30
   return Math.min(want, max)

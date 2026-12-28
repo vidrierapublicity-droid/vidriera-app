@@ -48,7 +48,7 @@ export default function Terminos() {
     {
       h: 'Planes y prueba gratis',
       p: [
-        'Las cuentas nuevas empiezan con 14 días del plan Pro. Al terminar la prueba, la cuenta pasa al plan Inicial, que es gratuito y tiene límites (hoy: 1 página, hasta 5 productos y estadísticas de 7 días).',
+        'Las cuentas nuevas empiezan con 14 días del plan Pro. Al terminar la prueba, la cuenta pasa al plan Inicial, que es gratuito y tiene límites (hoy: 1 página, hasta 5 productos y estadísticas del último mes).',
         'Los planes Pro y Negocio, con más páginas y sin límite de productos, tendrán un precio que vamos a informar antes de que se pueda contratar. Podemos modificar los planes, sus límites y sus precios; los cambios no se aplican a períodos ya pagados y te los avisamos con anticipación razonable.',
       ],
     },
