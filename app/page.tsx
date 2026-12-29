@@ -4,6 +4,8 @@ import { Icon } from '@/components/icons'
 import { Wordmark } from '@/components/logo'
 import { getUser } from '@/lib/auth'
 import { publicHost } from '@/lib/site'
+import { PLAN_PRICE } from '@/lib/billing'
+import { money } from '@/lib/format'
 
 const STEPS = [
   { n: '1', t: 'Creá tu cuenta', d: 'Con tu email y el nombre de tu marca. En un minuto tenés tu link: ' },
@@ -24,13 +26,13 @@ const FEATURES = [
 ]
 
 const PLANS = [
-  { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', items: ['1 página', 'Hasta 5 productos', 'Estadísticas del último mes', 'Formularios y pedidos por WhatsApp'] },
-  { name: 'Pro', tag: 'Para vender más', price: 'Pronto', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 6 meses', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
-  { name: 'Negocio', tag: 'Para varias marcas', price: 'Pronto', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Un dominio propio por página y píxeles de Meta, Google y TikTok', 'Sin la marca Vidriera'] },
+  { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', per: 'para siempre', items: ['1 página', 'Hasta 5 productos', 'Estadísticas del último mes', 'Formularios y pedidos por WhatsApp'] },
+  { name: 'Pro', tag: 'Para vender más', price: money(PLAN_PRICE.pro), per: 'por mes', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 6 meses', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Publi-City'] },
+  { name: 'Negocio', tag: 'Para varias marcas', price: money(PLAN_PRICE.negocio), per: 'por mes', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Un dominio propio por página y píxeles de Meta, Google y TikTok', 'Sin la marca Publi-City'] },
 ]
 
 const FAQ = [
-  { q: '¿Cuánto cuesta?', a: 'Empezar es gratis y arrancás con 14 días del plan Pro para probar todo. Después tu cuenta pasa al plan Inicial, que es gratis y tiene 1 página y hasta 5 productos. Los planes Pro y Negocio con más páginas y productos sin límite llegan pronto.' },
+  { q: '¿Cuánto cuesta?', a: `Empezar es gratis y arrancás con 14 días del plan Pro para probar todo. Después tu cuenta pasa al plan Inicial, que es gratis y tiene 1 página y hasta 5 productos. Pro cuesta ${money(PLAN_PRICE.pro)} por mes y Negocio ${money(PLAN_PRICE.negocio)} por mes (pesos argentinos). Se pagan con Mercado Pago (tarjeta, dinero en cuenta o efectivo) o por transferencia, por 1, 3, 6 o 12 meses: sin débito automático y sin permanencia.` },
   { q: '¿Necesito tener un dominio propio?', a: 'No. Tu página vive en tu propio link, con tu nombre. Si más adelante querés usar tu propio dominio (por ejemplo www.micafe.com.ar), podés conectarlo desde el panel con los planes Pro y Negocio.' },
   { q: '¿Cómo recibo los pedidos?', a: 'Por WhatsApp. Cargás tu número una vez y cada producto tiene un botón que te abre el chat con el pedido escrito. El cobro online con Mercado Pago está en camino.' },
   { q: '¿Puedo cambiar el diseño cuando quiera?', a: 'Sí, las veces que quieras. Los cambios se publican al instante y los ves en vivo mientras los hacés.' },
@@ -66,10 +68,10 @@ export default async function Home() {
         <section className="wrap lp-hero">
           <div className="lp-hero-t">
             <p className="eyebrow">Link en bio para vender</p>
-            <h1 className="home-h1">Tu vidriera en <span className="u">un link.</span></h1>
+            <h1 className="home-h1">Tu negocio en <span className="u">un link.</span></h1>
             <p className="lede">Enlaces, catálogo y pedidos por WhatsApp en una sola página, hecha para tu bio de Instagram y TikTok. Y estadísticas que te muestran qué publicación trajo cada venta.</p>
             <div className="row" style={{ marginTop: 28 }}>
-              <Link className="btn btn-primary btn-lg" href={user ? '/panel' : '/registro'}>{user ? 'Ir a mi panel' : 'Crear mi vidriera'}</Link>
+              <Link className="btn btn-primary btn-lg" href={user ? '/panel' : '/registro'}>{user ? 'Ir a mi panel' : 'Crear mi página'}</Link>
               <a className="btn btn-lg" href="#ejemplo">Ver cómo se ve</a>
             </div>
             <ul className="lp-ticks">
@@ -107,7 +109,7 @@ export default async function Home() {
               </article>
             ))}
           </div>
-          <p className="lp-soon"><span className="pill t-info">Pronto</span> Cobro online con Mercado Pago.</p>
+          <p className="lp-soon"><span className="pill t-info">Pronto</span> Cobro online con Mercado Pago para tus propios clientes.</p>
         </section>
 
         <section className="wrap lp-sec" id="planes">
@@ -120,7 +122,7 @@ export default async function Home() {
                   <h3>{p.name}</h3>
                   <span className="muted">{p.tag}</span>
                 </header>
-                <p className="lp-price">{p.price}</p>
+                <p className="lp-price">{p.price}<small className="lp-per">{p.per}</small></p>
                 <ul>
                   {p.items.map((it) => <li key={it}><Icon name="check" />{it}</li>)}
                 </ul>
@@ -143,16 +145,16 @@ export default async function Home() {
 
         <section className="wrap lp-sec">
           <div className="lp-cta">
-            <h2>Armá tu vidriera hoy</h2>
+            <h2>Armá tu página hoy</h2>
             <p>Es gratis, no necesitás saber de diseño y en un minuto tenés tu link para compartir.</p>
-            <Link className="btn btn-primary btn-lg" href={user ? '/panel' : '/registro'}>{user ? 'Ir a mi panel' : 'Crear mi vidriera'}</Link>
+            <Link className="btn btn-primary btn-lg" href={user ? '/panel' : '/registro'}>{user ? 'Ir a mi panel' : 'Crear mi página'}</Link>
           </div>
         </section>
       </main>
 
       <footer className="wrap lp-foot">
         <Wordmark />
-        <span className="muted">© {new Date().getFullYear()} Vidriera · Hecho en Argentina</span>
+        <span className="muted">© {new Date().getFullYear()} Publi-City · Hecho en Argentina</span>
         <nav className="row" aria-label="Enlaces del pie">
           <Link href="/ingresar">Ingresar</Link>
           <Link href="/registro">Crear cuenta</Link>

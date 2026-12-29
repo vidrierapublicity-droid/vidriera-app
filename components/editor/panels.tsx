@@ -283,9 +283,9 @@ export function SettingsPanel({ settings, plan, onChange }: { settings: PageSett
       </section>
 
       <section className="card pad stack" aria-label="Marca">
-        <h2 className="cc-title">Marca Vidriera</h2>
+        <h2 className="cc-title">Marca Publi-City</h2>
         <Check checked={Boolean(settings.hideBrand) && plan !== 'inicial'} disabled={plan === 'inicial'} onChange={(hideBrand) => onChange({ hideBrand })}>
-          Ocultar “Hecho con Vidriera” al final de la página
+          Ocultar “Hecho con Publi-City” al final de la página
         </Check>
         {plan === 'inicial' ? <p className="hint">Disponible en los planes Pro y Negocio.</p> : null}
       </section>

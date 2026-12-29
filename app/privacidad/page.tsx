@@ -4,15 +4,15 @@ import { LEGAL, type LegalSection } from '@/lib/legal'
 
 export const metadata: Metadata = { title: 'Política de privacidad' }
 
-// BORRADOR: describe lo que Vidriera hace hoy con los datos. Conviene que lo revise un abogado
+// BORRADOR: describe lo que Publi-City hace hoy con los datos. Conviene que lo revise un abogado
 // antes de abrir el servicio al público y que se actualice si cambian los proveedores o las funciones.
 export default function Privacidad() {
   const sections: LegalSection[] = [
     {
       h: 'Quién es responsable de tus datos',
       p: [
-        `Vidriera es responsable del tratamiento de los datos de las personas que crean una cuenta.${titularLine()} Contacto: ${LEGAL.email}.`,
-        'Los datos que las visitas dejan en los formularios de una página (por ejemplo su nombre, email o WhatsApp) los recibe la persona dueña de esa página, que decide qué hacer con ellos. Vidriera solo los guarda para entregárselos.',
+        `Publi-City es responsable del tratamiento de los datos de las personas que crean una cuenta.${titularLine()} Contacto: ${LEGAL.email}.`,
+        'Los datos que las visitas dejan en los formularios de una página (por ejemplo su nombre, email o WhatsApp) los recibe la persona dueña de esa página, que decide qué hacer con ellos. Publi-City solo los guarda para entregárselos.',
       ],
     },
     {
@@ -27,8 +27,8 @@ export default function Privacidad() {
     {
       h: 'Cookies',
       p: [
-        'Vidriera usa únicamente las cookies necesarias para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento entre sitios.',
-        'Las personas con plan Pro o Negocio pueden activar en su propia página píxeles de Meta, Google Analytics o TikTok. En ese caso, esos servicios pueden usar cookies y recibir datos de quienes visitan esa página, según sus propias políticas. La decisión de activarlos y la responsabilidad de informarlo a sus visitas es de la persona dueña de la página; Vidriera no recibe esa información.',
+        'Publi-City usa únicamente las cookies necesarias para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento entre sitios.',
+        'Las personas con plan Pro o Negocio pueden activar en su propia página píxeles de Meta, Google Analytics o TikTok. En ese caso, esos servicios pueden usar cookies y recibir datos de quienes visitan esa página, según sus propias políticas. La decisión de activarlos y la responsabilidad de informarlo a sus visitas es de la persona dueña de la página; Publi-City no recibe esa información.',
       ],
     },
     {
@@ -41,7 +41,7 @@ export default function Privacidad() {
     {
       h: 'Con quién los compartimos',
       p: [
-        'Usamos proveedores que procesan datos por cuenta nuestra: Supabase (base de datos y autenticación, con servidores en São Paulo, Brasil), Vercel (alojamiento del sitio) y Resend (envío de emails). Esto puede implicar que los datos se traten fuera de la Argentina; exigimos a los proveedores medidas de seguridad adecuadas.',
+        'Usamos proveedores que procesan datos por cuenta nuestra: Supabase (base de datos y autenticación, con servidores en São Paulo, Brasil), Vercel (alojamiento del sitio), Resend (envío de emails) y Mercado Pago (cobro de los planes pagos: Mercado Pago recibe los datos de pago directamente y a nosotros nos informa si el pago se acreditó y por qué monto; no vemos los datos de tu tarjeta). Esto puede implicar que los datos se traten fuera de la Argentina; exigimos a los proveedores medidas de seguridad adecuadas.',
         'Solo entregamos datos a una autoridad cuando una norma o una orden judicial lo exige.',
       ],
     },
@@ -65,7 +65,7 @@ export default function Privacidad() {
     },
     {
       h: 'Menores de edad',
-      p: ['Vidriera no está dirigida a menores de 18 años y no creamos cuentas a sabiendas para ellos.'],
+      p: ['Publi-City no está dirigida a menores de 18 años y no creamos cuentas a sabiendas para ellos.'],
     },
     {
       h: 'Cambios en esta política',

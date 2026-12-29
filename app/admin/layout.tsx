@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons'
 import { NavLink } from '@/components/nav-link'
 import { requireStaff } from '@/lib/auth'
 
-export const metadata: Metadata = { title: { default: 'Administración', template: '%s · Admin Vidriera' }, robots: { index: false } }
+export const metadata: Metadata = { title: { default: 'Administración', template: '%s · Admin Publi-City' }, robots: { index: false } }
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const staff = await requireStaff()
@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <NavLink href="/admin" exact><Icon name="chart" /><span>Resumen</span></NavLink>
       <NavLink href="/admin/usuarios"><Icon name="users" /><span>Usuarios</span></NavLink>
       <NavLink href="/admin/paginas"><Icon name="store" /><span>Páginas</span></NavLink>
+      <NavLink href="/admin/pagos"><Icon name="card" /><span>Pagos</span></NavLink>
       <NavLink href="/admin/auditoria"><Icon name="list" /><span>Auditoría</span></NavLink>
     </>
   )

@@ -12,7 +12,7 @@ export type DomainCheck = { ok: true; domain: string; apex: boolean } | { ok: fa
 
 /**
  * Deja "https://WWW.MiCafe.com.ar/ruta?x" en "www.micafe.com.ar".
- * Rechaza IP, localhost, direcciones internas y el propio dominio de Vidriera.
+ * Rechaza IP, localhost, direcciones internas y el propio dominio de Publi-City.
  */
 export function normalizeDomain(input: string, ownHost = ''): DomainCheck {
   let s = String(input ?? '').trim().toLowerCase()
@@ -23,7 +23,7 @@ export function normalizeDomain(input: string, ownHost = ''): DomainCheck {
   if (s.startsWith('*.')) return { ok: false, error: 'No se admiten comodines (*).' }
   if (!DOMAIN_RE.test(s) || s.length > 253) return { ok: false, error: 'Ese dominio no parece válido. Ejemplo: www.micafe.com.ar' }
   const own = ownHost.toLowerCase().replace(/^www\./, '')
-  if (own && (s === own || s.endsWith(`.${own}`))) return { ok: false, error: 'Ese dominio es el de Vidriera. Usá uno tuyo.' }
+  if (own && (s === own || s.endsWith(`.${own}`))) return { ok: false, error: 'Ese dominio es el de Publi-City. Usá uno tuyo.' }
   if (/(^|\.)(vercel\.app|vercel\.dev|localhost|local|internal|invalid|example)$/.test(s)) return { ok: false, error: 'Ese dominio no se puede usar.' }
   const apex = s.split('.').length === registrableLabels(s)
   return { ok: true, domain: s, apex }
@@ -49,7 +49,7 @@ export function hostOf(header: string | null | undefined): string {
   return String(header ?? '').toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')
 }
 
-/** ¿Es un host propio de Vidriera (no un dominio de cliente)? */
+/** ¿Es un host propio de Publi-City (no un dominio de cliente)? */
 export function isOwnHost(host: string, siteHost: string): boolean {
   const own = siteHost.toLowerCase().replace(/^www\./, '')
   return (

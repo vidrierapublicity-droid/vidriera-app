@@ -1,4 +1,4 @@
-# Vidriera · backend, base de datos y panel de administración
+# Publi-City · backend, base de datos y panel de administración
 
 App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 
@@ -10,7 +10,7 @@ App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 - **QR y compartir:** cada página tiene un botón para compartir y un código QR descargable (el QR cuenta como origen «Código QR» en las estadísticas).
 - **Panel de administración** (`/admin`): usuarios, páginas, planes, suspensiones, contraseñas y auditoría.
 - **Página pública** (`/<link>`) rápida, renderizada en el servidor, con registro de visitas y formularios.
-- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 82 comprobaciones).
+- **Pruebas de seguridad** de la base (`supabase/tests/seguridad.sql`, 127 comprobaciones).
 
 ---
 
@@ -82,14 +82,14 @@ O a mano: abrí **SQL Editor** y ejecutá, en orden, `supabase/migrations/202609
 
 En **Authentication → URL Configuration**:
 
-- **Site URL:** `http://localhost:3000` en el proyecto de desarrollo; tu dominio (por ejemplo `https://vidriera.link`) en producción.
+- **Site URL:** `http://localhost:3000` en el proyecto de desarrollo; tu dominio (por ejemplo `https://publi-city.com.ar`) en producción.
 - **Redirect URLs:** agregá `http://localhost:3000/**` y `https://tu-dominio/**`.
 
 En **Authentication → Emails → Templates**, reemplazá estas tres plantillas por las de `supabase/templates/` (usan `token_hash`, así los links funcionan aunque la persona los abra en otro dispositivo):
 
 | Plantilla de Supabase | Archivo | Asunto sugerido |
 |---|---|---|
-| Confirm signup | `confirmar.html` | Confirmá tu cuenta de Vidriera |
+| Confirm signup | `confirmar.html` | Confirmá tu cuenta de Publi-City |
 | Reset password | `recuperar.html` | Creá una contraseña nueva |
 | Change email address | `cambio-email.html` | Confirmá tu nuevo email |
 
@@ -132,13 +132,15 @@ Crea usuarios `@example.com` con páginas, 60 días de visitas, pedidos y contac
 
 ### 8. Tareas programadas: pruebas vencidas y limpieza de estadísticas
 
-Dos funciones para programar con Cron de Supabase (**Integrations → Cron**) o por SQL:
+Tres funciones para programar con Cron de Supabase (**Integrations → Cron**) o por SQL:
 
 - `expire_trials()` pasa a plan Inicial las cuentas con la prueba vencida. Una vez por día.
+- `expire_paid_plans(p_dias_de_gracia)` pasa a Inicial las cuentas cuyo «pagado hasta» venció hace más de 3 días (el valor por defecto). No toca las cuentas con plan puesto a mano (sin fecha). Una vez por día.
 - `purge_old_events(p_days)` borra de la tabla de eventos (visitas, clicks, etc.) lo más viejo que `p_days` (por defecto 800, nunca menos de 365: el panel compara hasta 1 año contra el año anterior). Sin esto la tabla crece para siempre y las estadísticas se van poniendo más lentas. Con una vez por semana alcanza.
 
 ```sql
 select cron.schedule('vencer-pruebas', '10 6 * * *', $$select public.expire_trials()$$);
+select cron.schedule('vencer-planes-pagos', '15 6 * * *', $$select public.expire_paid_plans(3)$$);
 select cron.schedule('limpiar-eventos', '20 6 * * 0', $$select public.purge_old_events()$$);
 ```
 
@@ -202,7 +204,7 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 **Paquete 3 (píxeles y dominio propio).** Ejecutá una vez en el SQL Editor `supabase/migrations/20261211000100_dominio_propio.sql`: crea la tabla `custom_domains`, la función `page_by_domain` y agrega el dominio a `get_public_page`. Es idempotente.
 
 - **Píxeles (planes Pro y Negocio):** en Ajustes de cada página, ID del píxel de Meta, de Google Analytics 4 y de TikTok. Se guardan en `settings` de la página (sin migración). Los ID se validan con expresiones estrictas antes de entrar en ningún script; se pueden pegar con el código completo y se limpian solos. Los scripts se cargan solo en la página pública publicada, no en la vista previa. Eventos que se envían: clic en link o red, ver producto, agregar al carrito, pedido por WhatsApp y formulario enviado. Si la página no tiene ID, usa el de `integrations` de la cuenta. La política de privacidad ya aclara que esos servicios los activa y responde la persona dueña de la página. Código: `lib/pixels.ts`.
-- **Dominio propio (Pro: 1; Negocio: 1 por página):** en Mis páginas → «Dominio propio». El servidor agrega el dominio al proyecto de Vercel con su API, la persona crea el registro DNS que se le muestra y «Revisar ahora» lo activa cuando Vercel confirma que el dominio está verificado y bien apuntado. El `proxy.ts` mira el host: si no es el de Vidriera, busca la página con `page_by_domain` y muestra su página en `/`; las demás rutas redirigen al sitio de Vidriera. El dominio pendiente de una cuenta se puede pisar a las 24 horas, para que nadie «reserve» un dominio ajeno. Si la cuenta baja a Inicial, el dominio deja de mostrar la página. Código: `lib/domains.ts`, `lib/vercel-domains.ts`, `app/panel/dominio`.
+- **Dominio propio (Pro: 1; Negocio: 1 por página):** en Mis páginas → «Dominio propio». El servidor agrega el dominio al proyecto de Vercel con su API, la persona crea el registro DNS que se le muestra y «Revisar ahora» lo activa cuando Vercel confirma que el dominio está verificado y bien apuntado. El `proxy.ts` mira el host: si no es el de Publi-City, busca la página con `page_by_domain` y muestra su página en `/`; las demás rutas redirigen al sitio de Publi-City. El dominio pendiente de una cuenta se puede pisar a las 24 horas, para que nadie «reserve» un dominio ajeno. Si la cuenta baja a Inicial, el dominio deja de mostrar la página. Código: `lib/domains.ts`, `lib/vercel-domains.ts`, `app/panel/dominio`.
   - **Variables de entorno nuevas (en Vercel):** `VERCEL_API_TOKEN` (Settings → Tokens de tu cuenta de Vercel), `VERCEL_PROJECT_ID` (proyecto → Settings → General) y, si el proyecto está en un equipo, `VERCEL_TEAM_ID`. Sin ellas, la pantalla avisa que la función no está activada.
   - **Vercel Pro:** agregar dominios de clientes por API y cobrar el servicio requiere un plan de Vercel que lo permita (el plan Hobby es no comercial).
 - **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 77 comprobaciones (17 nuevas del dominio propio).
@@ -212,6 +214,28 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 - **Historial de estadísticas en meses:** Inicial 1 mes (30 días), Pro 6 meses (180) y Negocio 1 año (365). El selector de la pantalla pasa a «Última semana, 1 mes, 3 meses, 6 meses, 1 año» y las tarjetas comparan «vs. el mes anterior». La migración cambia `plan_limits()` y deja `purge_old_events` en 800 días por defecto (mínimo 365) para que «1 año contra el año anterior» tenga datos.
 - **Programar bloques:** cada bloque tiene «Programar» con «Mostrar desde» y «Dejar de mostrar», en hora de Argentina (o la zona de la página). Se guarda como fecha exacta y la base ya filtraba por esas fechas, así que no necesita migración. La página pública se actualiza con su caché (hasta 5 minutos). Código: `lib/schedule.ts`, `components/editor/schedule.tsx`.
 - **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 82 comprobaciones (5 nuevas del historial).
+
+**Cobro por transferencia (manual).** Ejecutá una vez `supabase/migrations/20261228000200_cobro_manual.sql` y programá `expire_paid_plans` (paso 8).
+
+- **Precios y datos de transferencia:** todo en `lib/billing.ts` (`PLAN_PRICE`: Pro $11.290 y Negocio $26.290 por mes; `TRANSFER`: titular, CUIT, banco, CBU/CVU y alias). **Completá `TRANSFER` antes de cobrar**: mientras esté vacío, «Mi plan» le dice a la persona que escriba a soporte.
+- **Flujo:** la persona entra a *Mi plan*, elige plan y meses (1, 3, 6 o 12), ve el total y los datos, transfiere poniendo su código `PUB-XXXXXX` en el concepto y toca «Ya transferí». En *Admin → Pagos* aparece el aviso: «Confirmar pago» activa el plan y calcula «pagado hasta» (si renueva el mismo plan vigente, suma al final del período; si cambia de plan o estaba vencido, cuenta desde hoy). También se puede «Registrar pago» desde la ficha de un usuario (si te pagaron sin avisar).
+- **Vencimiento:** 3 días de gracia, después baja a Inicial (no se borra nada). Un banner en el panel avisa cuando falta una semana o menos. Todavía no hay recordatorios por email.
+- **Plan puesto a mano** (Admin → usuario → «Guardar plan») deja el plan sin vencimiento de pago: sirve para regalos o acuerdos, y el cron no lo baja.
+- **Seguridad:** los pagos y avisos solo se escriben desde el servidor (clave secreta). Desde el navegador solo se pueden leer los de las propias cuentas; `register_payment` y `expire_paid_plans` solo las puede ejecutar el servidor. Cada pago queda en la auditoría.
+- **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 127 comprobaciones (21 del cobro por transferencia y 23 de Mercado Pago).
+
+**Pago con Mercado Pago (activación automática).** Ejecutá una vez `supabase/migrations/20261228000300_mercado_pago.sql`.
+
+- **Cómo funciona:** en *Mi plan*, «Pagar con Mercado Pago» crea una orden (el monto lo calcula el servidor con `lib/billing.ts`, nunca el navegador) y lleva a la persona al Checkout Pro de Mercado Pago. Cuando el pago se acredita, el plan se activa solo: lo dispara el webhook y también la vuelta del checkout (`/panel/plan?pago=ok`), y confirmar es idempotente (el mismo pago nunca suma dos veces). La transferencia sigue disponible como alternativa.
+- **Seguridad:** el webhook (`/api/mercadopago/webhook`) verifica la firma `x-signature` (HMAC-SHA256 con tu firma secreta) y **nunca confía en el contenido del mensaje**: el estado y el monto del pago se consultan a la API de Mercado Pago con tu token. Si el monto es menor o la moneda no es ARS, o el pago ya se usó en otra orden, no se activa nada y queda en *Admin → Pagos → Mercado Pago: para revisar*. Las devoluciones y contracargos también quedan ahí (el plan no se baja solo).
+- **Puesta en marcha (una sola vez):**
+  1. Entrá a **Tus integraciones** de Mercado Pago Developers y creá una aplicación (producto: *Checkout Pro*). Tu cuenta de Mercado Pago tiene que estar verificada.
+  2. En *Credenciales de producción* copiá el **Access Token** → variable `MP_ACCESS_TOKEN` en Vercel.
+  3. En *Webhooks → Configurar notificaciones → Modo productivo* poné la URL `https://TU-DOMINIO/api/mercadopago/webhook`, marcá el evento **Pagos** y guardá. Copiá la **Firma secreta** → variable `MP_WEBHOOK_SECRET` en Vercel. Usá «Simular» para comprobar que responde 200.
+  4. Redeploy en Vercel (las variables nuevas se leen al desplegar) y probá con un pago real chico (podés devolverlo desde Mercado Pago).
+- **Costos:** Mercado Pago cobra comisión por cada pago (más IVA) y baja si aceptás esperar más días para recibir la plata; con dinero en cuenta es mucho menor que con tarjeta. Se configura en tu cuenta (*Costos y cuotas*) y las tarifas cambian: consultalas ahí. Publi-City no suma recargos.
+- **Código:** `lib/mercadopago.ts` (API y firma), `lib/mercadopago-webhook.ts` (lógica del webhook), `app/api/mercadopago/webhook/route.ts`, `lib/mp-reconcile.ts`. Usa la API de preferencias de Checkout Pro; si más adelante migrás a la API de Orders, el cambio queda dentro de `lib/mercadopago.ts`.
+- **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 127 comprobaciones.
 
 ## Estructura
 

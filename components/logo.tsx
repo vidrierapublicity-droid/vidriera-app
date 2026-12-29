@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-/** Marca: un toldo de vidriera de cuatro franjas. */
+/** Marca: un toldo de cuatro franjas. */
 export function LogoMark() {
   return (
     <svg className="logo-mark" viewBox="0 0 32 18" aria-hidden="true" focusable="false">
@@ -23,7 +23,7 @@ export function Wordmark({ href = '/' }: { href?: string }) {
   return (
     <Link className="wordmark" href={href}>
       <LogoMark />
-      <span>Vidriera</span>
+      <span>Publi-City</span>
     </Link>
   )
 }

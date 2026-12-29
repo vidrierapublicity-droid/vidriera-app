@@ -11,7 +11,7 @@ export async function proxy(request: NextRequest) {
   const host = hostOf(request.headers.get('host'))
   const site = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000')
 
-  // Dominio de Vidriera: solo las rutas con sesión pasan por Supabase; las páginas públicas siguen directo.
+  // Dominio de Publi-City: solo las rutas con sesión pasan por Supabase; las páginas públicas siguen directo.
   if (isOwnHost(host, site.hostname)) {
     return needsSession(request.nextUrl.pathname) ? updateSession(request) : NextResponse.next()
   }
@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/${slug}`
     return NextResponse.rewrite(url)
   }
-  // Cualquier otra ruta (el panel, /terminos…) vive en el sitio de Vidriera.
+  // Cualquier otra ruta (el panel, /terminos…) vive en el sitio de Publi-City.
   const to = new URL(path === `/${slug}` ? '/' : path + request.nextUrl.search, path === `/${slug}` ? request.url : site)
   return NextResponse.redirect(to, 307)
 }

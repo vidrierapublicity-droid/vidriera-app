@@ -38,7 +38,7 @@ export default async function AccountPage() {
 
         <section className="card pad stack">
           <h2 className="card-title">Contraseña</h2>
-          <p className="hint">Se guarda cifrada. Nadie puede verla, ni siquiera el equipo de Vidriera. Si la olvidás, pedí un link para crear una nueva.</p>
+          <p className="hint">Se guarda cifrada. Nadie puede verla, ni siquiera el equipo de Publi-City. Si la olvidás, pedí un link para crear una nueva.</p>
           <ActionForm action={changePassword} className="stack">
             <div className="field"><label className="label" htmlFor="pw-current">Contraseña actual</label><input className="input" id="pw-current" name="current" type="password" autoComplete="current-password" required /></div>
             <div className="grid-f">

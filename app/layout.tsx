@@ -8,8 +8,8 @@ const ui = Figtree({ subsets: ['latin'], variable: '--nf-ui', display: 'swap' })
 const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--nf-mono', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: { default: 'Vidriera', template: '%s · Vidriera' },
-  description: 'Tu vidriera en un link: enlaces, catálogo, cobros y pedidos por WhatsApp en una sola página.',
+  title: { default: 'Publi-City', template: '%s · Publi-City' },
+  description: 'Tu negocio en un link: enlaces, catálogo, cobros y pedidos por WhatsApp en una sola página.',
 }
 
 export const viewport: Viewport = {

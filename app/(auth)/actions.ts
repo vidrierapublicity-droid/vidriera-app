@@ -20,7 +20,7 @@ export async function signIn(_prev: AuthState, fd: FormData): Promise<AuthState>
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) {
     if (error.code === 'email_not_confirmed') {
-      return { error: 'Todavía no confirmaste tu email. Buscá el mensaje de Vidriera (mirá también en spam).', fields: { email } }
+      return { error: 'Todavía no confirmaste tu email. Buscá el mensaje de Publi-City (mirá también en spam).', fields: { email } }
     }
     if (error.code === 'user_banned') {
       return { error: 'Tu cuenta está suspendida. Escribinos a soporte para revisarla.', fields: { email } }

@@ -26,13 +26,13 @@ const DEMO: Omit<PublicPageData, 'page'> & { page: Omit<PublicPageData['page'], 
   integrations: { mercadopago: false, stripe: false, transfer: false, whatsapp_orders: true, meta_pixel_id: null, ga4_id: null },
 }
 
-/** Celular con una vidriera de ejemplo; los botones de abajo cambian el diseño para mostrar la idea. */
+/** Celular con una página de ejemplo; los botones de abajo cambian el diseño para mostrar la idea. */
 export function HomeDemo() {
   const [theme, setTheme] = useState<string>('vidrio')
   const data: PublicPageData = { ...DEMO, page: { ...DEMO.page, design: { theme } } }
   return (
     <div className="lp-demo">
-      <div className="lp-phone" aria-label="Ejemplo de una vidriera">
+      <div className="lp-phone" aria-label="Ejemplo de una página">
         <div className="lp-phone-in">
           <div inert>
             <PublicPage data={data} preview />

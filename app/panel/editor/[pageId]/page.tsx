@@ -29,7 +29,7 @@ export default async function EditorPage({ params }: { params: Promise<{ pageId:
     page.accounts?.status === 'suspendida'
       ? 'Tu cuenta está suspendida, así que por ahora no podés editar. Escribinos a soporte para revisarlo.'
       : page.status === 'suspendida'
-        ? 'El equipo de Vidriera suspendió esta página: podés mirarla pero no editarla. Escribinos a soporte.'
+        ? 'El equipo de Publi-City suspendió esta página: podés mirarla pero no editarla. Escribinos a soporte.'
         : null
 
   return <Editor pageId={pageId} slug={(doc as ApiDoc).slug} status={page.status} plan={plan as Plan} lockedReason={lockedReason} initial={doc as ApiDoc} />

@@ -415,6 +415,128 @@ do $$ begin
 end $$;
 reset role;
 
+-- ---------------------------------------------------------------------
+-- Cobro por transferencia (pagos, avisos y vencimiento)
+-- ---------------------------------------------------------------------
+select tests.as_service();
+update public.accounts set plan = 'pro', trial_ends_at = now() + interval '5 days', paid_until = null where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+select public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, 11290, 'TRF-001', 'primer pago', null);
+select tests.ok((select plan = 'pro' and trial_ends_at is null and paid_until between now() + interval '27 days' and now() + interval '32 days'
+                 from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'pago: pasa a Pro, termina la prueba y vence en un mes');
+select tests.ok((select count(*) = 1 and sum(amount) = 11290 from public.payments where account_id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'pago: queda registrado con su monto');
+create temp table t_pu as select paid_until as v from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+select public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 2, 22580, 'TRF-002', null, null);
+select tests.ok((select a.paid_until = t.v + interval '2 months' from public.accounts a, t_pu t where a.id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'pago: renovar el mismo plan suma al final del período vigente (no pierde días)');
+select public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'negocio', 1, 26290, 'TRF-003', null, null);
+select tests.ok((select plan = 'negocio' and paid_until between now() + interval '27 days' and now() + interval '32 days' from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'pago: cambiar de plan cuenta desde hoy');
+do $$ begin begin perform public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'inicial', 1, 0, null, null, null); raise exception 'FALLÓ: aceptó cobrar el plan Inicial';
+  exception when invalid_parameter_value then raise notice 'ok · pago: no se cobra el plan Inicial'; end; end $$;
+do $$ begin begin perform public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 0, 100, null, null, null); raise exception 'FALLÓ: aceptó 0 meses';
+  exception when invalid_parameter_value then raise notice 'ok · pago: rechaza 0 meses'; end; end $$;
+do $$ begin begin perform public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, -5, null, null, null); raise exception 'FALLÓ: aceptó un monto negativo';
+  exception when invalid_parameter_value then raise notice 'ok · pago: rechaza montos negativos'; end; end $$;
+
+-- avisos de transferencia
+insert into public.payment_notices (account_id, plan, months, note) values ((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, 'Transferí desde Banco X');
+do $$ begin begin insert into public.payment_notices (account_id, plan, months) values ((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1); raise exception 'FALLÓ: dos avisos pendientes';
+  exception when unique_violation then raise notice 'ok · aviso: un solo aviso pendiente por cuenta'; end; end $$;
+select public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, 11290, 'TRF-004', null, null, (select id from public.payment_notices where account_id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a') and status = 'pendiente'));
+select tests.ok((select status = 'confirmado' and payment_id is not null and resolved_at is not null from public.payment_notices where account_id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'aviso: se confirma junto con el pago');
+
+-- vencimiento: con gracia de 3 días
+update public.accounts set paid_until = now() - interval '2 days' where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+select public.expire_paid_plans(3);
+select tests.ok((select plan = 'pro' from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'vencimiento: dentro de los 3 días de gracia sigue con su plan');
+update public.accounts set paid_until = now() - interval '5 days' where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+update public.accounts set plan = 'pro', paid_until = null where id = (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b');
+select tests.ok(public.expire_paid_plans(3) >= 1, 'vencimiento: pasada la gracia se baja la cuenta');
+select tests.ok((select plan = 'inicial' from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'vencimiento: la cuenta vencida vuelve a Inicial');
+select tests.ok((select plan = 'pro' from public.accounts where id = (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b')), 'vencimiento: un plan puesto a mano (sin fecha) no se toca');
+update public.accounts set plan = 'inicial' where id = (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b');
+reset role;
+
+-- permisos
+select tests.login('a0000000-0000-4000-8000-00000000000a');
+select tests.ok((select count(*) >= 3 from public.payments), 'pagos: el dueño ve su historial de pagos');
+do $$ begin begin insert into public.payments (account_id, plan, months, amount, period_start, period_end) values ((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, 0, now(), now()); raise exception 'FALLÓ: un usuario cargó un pago';
+  exception when insufficient_privilege then raise notice 'ok · pagos: no se pueden cargar desde el navegador'; end; end $$;
+do $$ begin begin perform public.register_payment((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'negocio', 24, 0, null, null, null); raise exception 'FALLÓ: un usuario se regaló un plan';
+  exception when insufficient_privilege then raise notice 'ok · pagos: un usuario no puede confirmarse un pago a sí mismo'; end; end $$;
+do $$ begin begin insert into public.payment_notices (account_id, plan, months) values ((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1); raise exception 'FALLÓ: un usuario creó un aviso directo';
+  exception when insufficient_privilege then raise notice 'ok · avisos: se crean solo desde el servidor'; end; end $$;
+do $$ begin begin update public.accounts set paid_until = now() + interval '10 years' where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'); raise exception 'FALLÓ: un usuario se corrió el vencimiento';
+  exception when insufficient_privilege then raise notice 'ok · plan: el vencimiento no se cambia desde el navegador'; end; end $$;
+reset role;
+select tests.login('b0000000-0000-4000-8000-00000000000b');
+select tests.ok((select count(*) = 0 from public.payments), 'pagos: otra cuenta no ve pagos ajenos');
+select tests.ok((select count(*) = 0 from public.payment_notices), 'avisos: otra cuenta no ve avisos ajenos');
+reset role;
+select tests.as_anon();
+do $$ begin begin perform * from public.payments; raise exception 'FALLÓ: anon leyó pagos';
+  exception when insufficient_privilege then raise notice 'ok · pagos: una visita anónima no los lee'; end; end $$;
+reset role;
+select tests.as_service();
+update public.accounts set plan = 'inicial', paid_until = null, trial_ends_at = null where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+reset role;
+
+-- ---------------------------------------------------------------------
+-- Pago con Mercado Pago (órdenes y confirmación)
+-- ---------------------------------------------------------------------
+select tests.as_service();
+update public.accounts set plan = 'inicial', paid_until = null, trial_ends_at = null where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+insert into public.payment_orders (id, account_id, plan, months, amount) values
+  ('cccccccc-0000-4000-8000-000000000001', (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 3, 33870),
+  ('cccccccc-0000-4000-8000-000000000002', (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, 11290),
+  ('cccccccc-0000-4000-8000-000000000003', (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b'), 'negocio', 1, 26290);
+
+select tests.ok((public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000001', '1234567890', 33870, 'ARS') ->> 'status') = 'aprobada', 'mp: un pago aprobado se acredita');
+select tests.ok((select plan = 'pro' and paid_until between now() + interval '2 months 27 days' and now() + interval '3 months 3 days' from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'mp: el plan queda activo por 3 meses');
+select tests.ok((select method = 'mercadopago' and amount = 33870 and reference = 'MP 1234567890' from public.payments where reference = 'MP 1234567890'), 'mp: el pago queda registrado como Mercado Pago');
+create temp table t_mp as select paid_until as v from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a');
+select tests.ok((public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000001', '1234567890', 33870, 'ARS') ->> 'already') = 'true', 'mp: repetir la notificación no hace nada');
+select tests.ok((select a.paid_until = t.v from public.accounts a, t_mp t where a.id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'mp: repetir la notificación no suma meses de nuevo');
+select tests.ok((select count(*) = 1 from public.payments where reference = 'MP 1234567890'), 'mp: un solo pago registrado');
+
+-- el mismo pago de Mercado Pago no puede acreditar otra orden
+select tests.ok((public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000002', '1234567890', 11290, 'ARS') ->> 'status') = 'revisar', 'mp: un pago ya usado no acredita otra orden');
+select tests.ok((select paid_until = t.v from public.accounts a, t_mp t where a.id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'mp: y no cambia el vencimiento');
+-- monto menor o moneda distinta: queda para revisar y no activa
+select tests.ok((public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000003', '999', 100, 'ARS') ->> 'status') = 'revisar', 'mp: monto menor al esperado queda para revisar');
+select tests.ok((select plan = 'inicial' from public.accounts where id = (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b')), 'mp: con monto menor no se activa el plan');
+select tests.ok((public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000003', '998', 26290, 'USD') ->> 'status') = 'revisar', 'mp: moneda distinta queda para revisar');
+select tests.ok((public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000003', '997', 26290, 'ARS') ->> 'status') = 'aprobada', 'mp: después, el pago correcto sí acredita');
+select tests.ok((select plan = 'negocio' from public.accounts where id = (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b')), 'mp: y activa el plan Negocio');
+do $$ begin begin perform public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000002', 'abc', 11290, 'ARS'); raise exception 'FALLÓ: aceptó un id inválido';
+  exception when invalid_parameter_value then raise notice 'ok · mp: rechaza ids de pago inválidos'; end; end $$;
+select tests.ok(public.mark_mp_refund('1234567890', 'contracargo') = 1, 'mp: una devolución se marca para revisar');
+select tests.ok((select status = 'devuelta' from public.payment_orders where id = 'cccccccc-0000-4000-8000-000000000001'), 'mp: la orden queda como devuelta');
+select tests.ok((select plan = 'pro' from public.accounts where id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a')), 'mp: la devolución no baja el plan sola');
+reset role;
+
+-- permisos
+select tests.login('a0000000-0000-4000-8000-00000000000a');
+select tests.ok((select count(*) >= 2 from public.payment_orders), 'mp: el dueño ve sus órdenes');
+select tests.ok((select count(*) = 0 from public.payment_orders where account_id = (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b')), 'mp: no ve las órdenes de otra cuenta');
+do $$ begin begin insert into public.payment_orders (account_id, plan, months, amount) values ((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), 'pro', 1, 1); raise exception 'FALLÓ: creó una orden desde el navegador';
+  exception when insufficient_privilege then raise notice 'ok · mp: las órdenes no se crean desde el navegador'; end; end $$;
+do $$ begin begin update public.payment_orders set amount = 1 where account_id = (select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'); raise exception 'FALLÓ: cambió el monto de una orden';
+  exception when insufficient_privilege then raise notice 'ok · mp: no se puede cambiar el monto de una orden'; end; end $$;
+do $$ begin begin perform public.confirm_mp_payment('cccccccc-0000-4000-8000-000000000002', '555', 11290, 'ARS'); raise exception 'FALLÓ: un usuario se acreditó un pago';
+  exception when insufficient_privilege then raise notice 'ok · mp: un usuario no puede acreditarse un pago'; end; end $$;
+reset role;
+select tests.as_anon();
+do $$ begin begin perform * from public.payment_orders; raise exception 'FALLÓ: anon leyó órdenes';
+  exception when insufficient_privilege then raise notice 'ok · mp: una visita anónima no lee órdenes'; end; end $$;
+reset role;
+select tests.as_service();
+update public.accounts set plan = 'inicial', paid_until = null, trial_ends_at = null where id in ((select id from public.accounts where created_by = 'a0000000-0000-4000-8000-00000000000a'), (select id from public.accounts where created_by = 'b0000000-0000-4000-8000-00000000000b'));
+reset role;
+
+-- Marca: links reservados
+select tests.as_service();
+select tests.ok((select count(*) = 5 from public.reserved_slugs where slug in ('publi-city', 'publicity', 'publi', 'publicity-city', 'publi-city-ar')), 'marca: los links de Publi-City están reservados');
+reset role;
+
 select tests.as_service();
 select tests.ok(public.admin_revoke_sessions('a0000000-0000-4000-8000-00000000000a') = 2, 'cerrar sesiones: 2 sesiones borradas');
 update public.pages set status = 'suspendida', moderation_note = 'Prueba' where slug = 'mika';

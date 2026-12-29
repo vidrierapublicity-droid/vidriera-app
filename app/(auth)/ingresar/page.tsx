@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const aviso = typeof sp.aviso === 'string' ? NOTICES[sp.aviso] : undefined
   return (
     <>
-      <h1 className="auth-h">Ingresá a tu vidriera</h1>
+      <h1 className="auth-h">Ingresá a tu cuenta</h1>
       <p className="auth-p">Con el email y la contraseña con los que te registraste.</p>
       <LoginForm next={next} notice={aviso} />
     </>
