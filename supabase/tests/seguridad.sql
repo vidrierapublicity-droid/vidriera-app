@@ -534,7 +534,7 @@ reset role;
 
 -- Marca: links reservados
 select tests.as_service();
-select tests.ok((select count(*) = 5 from public.reserved_slugs where slug in ('publi-city', 'publicity', 'publi', 'publicity-city', 'publi-city-ar')), 'marca: los links de Publi-City están reservados');
+select tests.ok((select count(*) = 3 from public.reserved_slugs where slug in ('zocaly', 'zocali', 'zocalo')), 'marca: los links de Zocaly están reservados');
 reset role;
 
 select tests.as_service();

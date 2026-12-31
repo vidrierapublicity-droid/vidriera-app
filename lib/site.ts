@@ -4,7 +4,7 @@ export function siteUrl(): string {
   return url.replace(/\/+$/, '')
 }
 
-/** Host que se muestra en los links de las páginas (publi-city.com.ar/mika). */
+/** Host que se muestra en los links de las páginas (zocaly.com.ar/mika). */
 export function publicHost(): string {
   return siteUrl().replace(/^https?:\/\//, '')
 }

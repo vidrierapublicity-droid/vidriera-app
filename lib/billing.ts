@@ -25,7 +25,7 @@ export const isMonths = (m: number): boolean => (MONTH_OPTIONS as readonly numbe
 export const priceFor = (plan: PaidPlan, months: number) => PLAN_PRICE[plan] * months
 
 /** Código para poner en el concepto de la transferencia y reconocer el pago. */
-export const paymentCode = (accountId: string) => `PUB-${accountId.replace(/-/g, '').slice(0, 6).toUpperCase()}`
+export const paymentCode = (accountId: string) => `ZOC-${accountId.replace(/-/g, '').slice(0, 6).toUpperCase()}`
 
 export type BillingState = 'free' | 'trial' | 'active' | 'expiring' | 'grace' | 'manual'
 

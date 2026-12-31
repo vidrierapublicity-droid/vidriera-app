@@ -23,7 +23,7 @@ export function Wordmark({ href = '/' }: { href?: string }) {
   return (
     <Link className="wordmark" href={href}>
       <LogoMark />
-      <span>Publi-City</span>
+      <span>Zocaly</span>
     </Link>
   )
 }

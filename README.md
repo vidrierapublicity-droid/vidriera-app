@@ -1,4 +1,4 @@
-# Publi-City · backend, base de datos y panel de administración
+# Zocaly · backend, base de datos y panel de administración
 
 App real (Next.js 16 + Supabase) detrás del prototipo navegable. Incluye:
 
@@ -82,14 +82,14 @@ O a mano: abrí **SQL Editor** y ejecutá, en orden, `supabase/migrations/202609
 
 En **Authentication → URL Configuration**:
 
-- **Site URL:** `http://localhost:3000` en el proyecto de desarrollo; tu dominio (por ejemplo `https://publi-city.com.ar`) en producción.
+- **Site URL:** `http://localhost:3000` en el proyecto de desarrollo; tu dominio (por ejemplo `https://zocaly.com.ar`) en producción.
 - **Redirect URLs:** agregá `http://localhost:3000/**` y `https://tu-dominio/**`.
 
 En **Authentication → Emails → Templates**, reemplazá estas tres plantillas por las de `supabase/templates/` (usan `token_hash`, así los links funcionan aunque la persona los abra en otro dispositivo):
 
 | Plantilla de Supabase | Archivo | Asunto sugerido |
 |---|---|---|
-| Confirm signup | `confirmar.html` | Confirmá tu cuenta de Publi-City |
+| Confirm signup | `confirmar.html` | Confirmá tu cuenta de Zocaly |
 | Reset password | `recuperar.html` | Creá una contraseña nueva |
 | Change email address | `cambio-email.html` | Confirmá tu nuevo email |
 
@@ -204,7 +204,7 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 **Paquete 3 (píxeles y dominio propio).** Ejecutá una vez en el SQL Editor `supabase/migrations/20261211000100_dominio_propio.sql`: crea la tabla `custom_domains`, la función `page_by_domain` y agrega el dominio a `get_public_page`. Es idempotente.
 
 - **Píxeles (planes Pro y Negocio):** en Ajustes de cada página, ID del píxel de Meta, de Google Analytics 4 y de TikTok. Se guardan en `settings` de la página (sin migración). Los ID se validan con expresiones estrictas antes de entrar en ningún script; se pueden pegar con el código completo y se limpian solos. Los scripts se cargan solo en la página pública publicada, no en la vista previa. Eventos que se envían: clic en link o red, ver producto, agregar al carrito, pedido por WhatsApp y formulario enviado. Si la página no tiene ID, usa el de `integrations` de la cuenta. La política de privacidad ya aclara que esos servicios los activa y responde la persona dueña de la página. Código: `lib/pixels.ts`.
-- **Dominio propio (Pro: 1; Negocio: 1 por página):** en Mis páginas → «Dominio propio». El servidor agrega el dominio al proyecto de Vercel con su API, la persona crea el registro DNS que se le muestra y «Revisar ahora» lo activa cuando Vercel confirma que el dominio está verificado y bien apuntado. El `proxy.ts` mira el host: si no es el de Publi-City, busca la página con `page_by_domain` y muestra su página en `/`; las demás rutas redirigen al sitio de Publi-City. El dominio pendiente de una cuenta se puede pisar a las 24 horas, para que nadie «reserve» un dominio ajeno. Si la cuenta baja a Inicial, el dominio deja de mostrar la página. Código: `lib/domains.ts`, `lib/vercel-domains.ts`, `app/panel/dominio`.
+- **Dominio propio (Pro: 1; Negocio: 1 por página):** en Mis páginas → «Dominio propio». El servidor agrega el dominio al proyecto de Vercel con su API, la persona crea el registro DNS que se le muestra y «Revisar ahora» lo activa cuando Vercel confirma que el dominio está verificado y bien apuntado. El `proxy.ts` mira el host: si no es el de Zocaly, busca la página con `page_by_domain` y muestra su página en `/`; las demás rutas redirigen al sitio de Zocaly. El dominio pendiente de una cuenta se puede pisar a las 24 horas, para que nadie «reserve» un dominio ajeno. Si la cuenta baja a Inicial, el dominio deja de mostrar la página. Código: `lib/domains.ts`, `lib/vercel-domains.ts`, `app/panel/dominio`.
   - **Variables de entorno nuevas (en Vercel):** `VERCEL_API_TOKEN` (Settings → Tokens de tu cuenta de Vercel), `VERCEL_PROJECT_ID` (proyecto → Settings → General) y, si el proyecto está en un equipo, `VERCEL_TEAM_ID`. Sin ellas, la pantalla avisa que la función no está activada.
   - **Vercel Pro:** agregar dominios de clientes por API y cobrar el servicio requiere un plan de Vercel que lo permita (el plan Hobby es no comercial).
 - **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 77 comprobaciones (17 nuevas del dominio propio).
@@ -218,7 +218,7 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
 **Cobro por transferencia (manual).** Ejecutá una vez `supabase/migrations/20261228000200_cobro_manual.sql` y programá `expire_paid_plans` (paso 8).
 
 - **Precios y datos de transferencia:** todo en `lib/billing.ts` (`PLAN_PRICE`: Pro $11.290 y Negocio $26.290 por mes; `TRANSFER`: titular, CUIT, banco, CBU/CVU y alias). **Completá `TRANSFER` antes de cobrar**: mientras esté vacío, «Mi plan» le dice a la persona que escriba a soporte.
-- **Flujo:** la persona entra a *Mi plan*, elige plan y meses (1, 3, 6 o 12), ve el total y los datos, transfiere poniendo su código `PUB-XXXXXX` en el concepto y toca «Ya transferí». En *Admin → Pagos* aparece el aviso: «Confirmar pago» activa el plan y calcula «pagado hasta» (si renueva el mismo plan vigente, suma al final del período; si cambia de plan o estaba vencido, cuenta desde hoy). También se puede «Registrar pago» desde la ficha de un usuario (si te pagaron sin avisar).
+- **Flujo:** la persona entra a *Mi plan*, elige plan y meses (1, 3, 6 o 12), ve el total y los datos, transfiere poniendo su código `ZOC-XXXXXX` en el concepto y toca «Ya transferí». En *Admin → Pagos* aparece el aviso: «Confirmar pago» activa el plan y calcula «pagado hasta» (si renueva el mismo plan vigente, suma al final del período; si cambia de plan o estaba vencido, cuenta desde hoy). También se puede «Registrar pago» desde la ficha de un usuario (si te pagaron sin avisar).
 - **Vencimiento:** 3 días de gracia, después baja a Inicial (no se borra nada). Un banner en el panel avisa cuando falta una semana o menos. Todavía no hay recordatorios por email.
 - **Plan puesto a mano** (Admin → usuario → «Guardar plan») deja el plan sin vencimiento de pago: sirve para regalos o acuerdos, y el cron no lo baja.
 - **Seguridad:** los pagos y avisos solo se escriben desde el servidor (clave secreta). Desde el navegador solo se pueden leer los de las propias cuentas; `register_payment` y `expire_paid_plans` solo las puede ejecutar el servidor. Cada pago queda en la auditoría.
@@ -233,7 +233,7 @@ Desde **Mis páginas → Editar página** se abre el editor. Tiene tres seccione
   2. En *Credenciales de producción* copiá el **Access Token** → variable `MP_ACCESS_TOKEN` en Vercel.
   3. En *Webhooks → Configurar notificaciones → Modo productivo* poné la URL `https://TU-DOMINIO/api/mercadopago/webhook`, marcá el evento **Pagos** y guardá. Copiá la **Firma secreta** → variable `MP_WEBHOOK_SECRET` en Vercel. Usá «Simular» para comprobar que responde 200.
   4. Redeploy en Vercel (las variables nuevas se leen al desplegar) y probá con un pago real chico (podés devolverlo desde Mercado Pago).
-- **Costos:** Mercado Pago cobra comisión por cada pago (más IVA) y baja si aceptás esperar más días para recibir la plata; con dinero en cuenta es mucho menor que con tarjeta. Se configura en tu cuenta (*Costos y cuotas*) y las tarifas cambian: consultalas ahí. Publi-City no suma recargos.
+- **Costos:** Mercado Pago cobra comisión por cada pago (más IVA) y baja si aceptás esperar más días para recibir la plata; con dinero en cuenta es mucho menor que con tarjeta. Se configura en tu cuenta (*Costos y cuotas*) y las tarifas cambian: consultalas ahí. Zocaly no suma recargos.
 - **Código:** `lib/mercadopago.ts` (API y firma), `lib/mercadopago-webhook.ts` (lógica del webhook), `app/api/mercadopago/webhook/route.ts`, `lib/mp-reconcile.ts`. Usa la API de preferencias de Checkout Pro; si más adelante migrás a la API de Orders, el cambio queda dentro de `lib/mercadopago.ts`.
 - **Pruebas de la base:** `supabase/tests/seguridad.sql` ahora tiene 127 comprobaciones.
 

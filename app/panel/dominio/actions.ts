@@ -56,7 +56,7 @@ export async function connectDomain(pageId: string, _prev: ActionResult, fd: For
   const { data: taken } = await admin.from('custom_domains').select('id, account_id, status, created_at').eq('domain', domain).maybeSingle()
   if (taken) {
     const stale = taken.status === 'pendiente' && taken.account_id !== ctx.account_id && Date.now() - new Date(taken.created_at).getTime() > PENDING_TTL_MS
-    if (!stale) return { ok: false, message: 'Ese dominio ya está en uso en Publi-City.' }
+    if (!stale) return { ok: false, message: 'Ese dominio ya está en uso en Zocaly.' }
     await admin.from('custom_domains').delete().eq('id', taken.id)
   }
 
@@ -65,7 +65,7 @@ export async function connectDomain(pageId: string, _prev: ActionResult, fd: For
 
   const { error } = await admin.from('custom_domains').insert({ page_id: ctx.id, account_id: ctx.account_id, domain })
   if (error) {
-    return { ok: false, message: error.code === '23505' ? 'Ese dominio ya está en uso en Publi-City.' : 'No pudimos guardar el dominio. Probá de nuevo.' }
+    return { ok: false, message: error.code === '23505' ? 'Ese dominio ya está en uso en Zocaly.' : 'No pudimos guardar el dominio. Probá de nuevo.' }
   }
   await runCheck(ctx, domain)
   refresh(ctx, domain)

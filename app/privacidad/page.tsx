@@ -4,15 +4,15 @@ import { LEGAL, type LegalSection } from '@/lib/legal'
 
 export const metadata: Metadata = { title: 'Política de privacidad' }
 
-// BORRADOR: describe lo que Publi-City hace hoy con los datos. Conviene que lo revise un abogado
+// BORRADOR: describe lo que Zocaly hace hoy con los datos. Conviene que lo revise un abogado
 // antes de abrir el servicio al público y que se actualice si cambian los proveedores o las funciones.
 export default function Privacidad() {
   const sections: LegalSection[] = [
     {
       h: 'Quién es responsable de tus datos',
       p: [
-        `Publi-City es responsable del tratamiento de los datos de las personas que crean una cuenta.${titularLine()} Contacto: ${LEGAL.email}.`,
-        'Los datos que las visitas dejan en los formularios de una página (por ejemplo su nombre, email o WhatsApp) los recibe la persona dueña de esa página, que decide qué hacer con ellos. Publi-City solo los guarda para entregárselos.',
+        `Zocaly es responsable del tratamiento de los datos de las personas que crean una cuenta.${titularLine()} Contacto: ${LEGAL.email}.`,
+        'Los datos que las visitas dejan en los formularios de una página (por ejemplo su nombre, email o WhatsApp) los recibe la persona dueña de esa página, que decide qué hacer con ellos. Zocaly solo los guarda para entregárselos.',
       ],
     },
     {
@@ -27,8 +27,8 @@ export default function Privacidad() {
     {
       h: 'Cookies',
       p: [
-        'Publi-City usa únicamente las cookies necesarias para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento entre sitios.',
-        'Las personas con plan Pro o Negocio pueden activar en su propia página píxeles de Meta, Google Analytics o TikTok. En ese caso, esos servicios pueden usar cookies y recibir datos de quienes visitan esa página, según sus propias políticas. La decisión de activarlos y la responsabilidad de informarlo a sus visitas es de la persona dueña de la página; Publi-City no recibe esa información.',
+        'Zocaly usa únicamente las cookies necesarias para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento entre sitios.',
+        'Las personas con plan Pro o Negocio pueden activar en su propia página píxeles de Meta, Google Analytics o TikTok. En ese caso, esos servicios pueden usar cookies y recibir datos de quienes visitan esa página, según sus propias políticas. La decisión de activarlos y la responsabilidad de informarlo a sus visitas es de la persona dueña de la página; Zocaly no recibe esa información.',
       ],
     },
     {
@@ -65,7 +65,7 @@ export default function Privacidad() {
     },
     {
       h: 'Menores de edad',
-      p: ['Publi-City no está dirigida a menores de 18 años y no creamos cuentas a sabiendas para ellos.'],
+      p: ['Zocaly no está dirigida a menores de 18 años y no creamos cuentas a sabiendas para ellos.'],
     },
     {
       h: 'Cambios en esta política',

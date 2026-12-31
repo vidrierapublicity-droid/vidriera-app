@@ -12,7 +12,7 @@ import { LeadForm, Pixels, StockNotify, Tracker } from '@/components/public-clie
 import { pixelIds } from '@/lib/pixels'
 
 /**
- * Página pública (publi-city.com.ar/<slug>), renderizada en el servidor.
+ * Página pública (zocaly.com.ar/<slug>), renderizada en el servidor.
  * Etapa 1: enlaces, redes, catálogo con pedido por WhatsApp, aviso de
  * stock, formularios y analítica. El checkout con Mercado Pago llega en
  * la etapa 2 (la base ya tiene pedidos, ítems y estados).
@@ -53,7 +53,7 @@ export function PublicPage({ data, preview = false }: { data: PublicPageData; pr
           {showBrand ? (
             <footer className="pp-foot">
               <span>Hecho con</span>
-              <a href="/" className="pp-foot-brand">Publi-City</a>
+              <a href="/" className="pp-foot-brand">Zocaly</a>
             </footer>
           ) : null}
         </main>

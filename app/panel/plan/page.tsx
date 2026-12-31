@@ -146,7 +146,7 @@ function statusText(a: Account, state: string, left: number | null): string {
 function ReturnNotice({ kind, activated }: { kind: string; activated: boolean }) {
   if (kind === 'ok') {
     return activated
-      ? <p className="notice notice-ok" role="status">¡Listo! Recibimos tu pago y tu plan ya está activo. Gracias por elegir Publi-City.</p>
+      ? <p className="notice notice-ok" role="status">¡Listo! Recibimos tu pago y tu plan ya está activo. Gracias por elegir Zocaly.</p>
       : (
         <p className="notice" role="status">
           Recibimos tu pago de Mercado Pago. Estamos confirmándolo, suele tardar unos segundos. Esta pantalla se actualiza sola.

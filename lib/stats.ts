@@ -123,7 +123,7 @@ export function buildCsv(title: string, s: PageStats, names: CsvNames): string {
   const blank = () => rows.push([])
   const to = s.by_day.length ? s.by_day[s.by_day.length - 1].day : ''
   const from = s.by_day.length ? s.by_day[0].day : ''
-  rows.push(['Publi-City', title], ['Período', `${from} a ${to}`, `${s.days} días`], ['Zona horaria', s.timezone])
+  rows.push(['Zocaly', title], ['Período', `${from} a ${to}`, `${s.days} días`], ['Zona horaria', s.timezone])
   blank()
   rows.push(['Resumen'], ['Visitas', s.totals.visits], ['Visitantes', s.totals.visitors], ['Clics', s.totals.clicks])
   if (s.totals.contacts !== undefined) rows.push(['Contactos (toques en pedir)', s.totals.contacts])

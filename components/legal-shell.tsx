@@ -10,7 +10,7 @@ export function LegalShell({ title, intro, sections }: { title: string; intro: s
         <Link className="btn btn-ghost btn-sm" href="/">Volver al inicio</Link>
       </header>
       <main className="legal wrap">
-        <p className="eyebrow">Publi-City</p>
+        <p className="eyebrow">Zocaly</p>
         <h1 className="legal-h1">{title}</h1>
         <p className="legal-meta">Última actualización: {LEGAL.actualizado}</p>
         <p className="legal-intro">{intro}</p>
@@ -25,7 +25,7 @@ export function LegalShell({ title, intro, sections }: { title: string; intro: s
         </p>
       </main>
       <footer className="wrap lp-foot">
-        <span className="muted">© {new Date().getFullYear()} Publi-City</span>
+        <span className="muted">© {new Date().getFullYear()} Zocaly</span>
         <nav className="row" aria-label="Legales">
           <Link href="/terminos">Términos</Link>
           <Link href="/privacidad">Privacidad</Link>
@@ -38,5 +38,5 @@ export function LegalShell({ title, intro, sections }: { title: string; intro: s
 /** Línea que identifica a quien opera el servicio; solo se muestra si está completa en lib/legal.ts. */
 export function titularLine(): string {
   if (!LEGAL.titular) return ''
-  return ` Publi-City es operada por ${LEGAL.titular}${LEGAL.cuit ? ` (CUIT ${LEGAL.cuit})` : ''}.`
+  return ` Zocaly es operada por ${LEGAL.titular}${LEGAL.cuit ? ` (CUIT ${LEGAL.cuit})` : ''}.`
 }

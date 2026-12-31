@@ -54,8 +54,8 @@ export function preferenceBody(o: {
   return {
     items: [{
       id: `${o.plan}-${o.months}m`,
-      title: `Publi-City ${label} · ${o.months} ${o.months === 1 ? 'mes' : 'meses'}`,
-      description: `Plan ${label} de Publi-City por ${o.months} ${o.months === 1 ? 'mes' : 'meses'}`,
+      title: `Zocaly ${label} · ${o.months} ${o.months === 1 ? 'mes' : 'meses'}`,
+      description: `Plan ${label} de Zocaly por ${o.months} ${o.months === 1 ? 'mes' : 'meses'}`,
       quantity: 1,
       currency_id: 'ARS',
       unit_price: o.amount,
@@ -64,7 +64,7 @@ export function preferenceBody(o: {
     notification_url: `${o.siteUrl}/api/mercadopago/webhook`,
     back_urls: { success: back('ok'), pending: back('pendiente'), failure: back('error') },
     auto_return: 'approved',
-    statement_descriptor: 'PUBLI-CITY',
+    statement_descriptor: 'ZOCALY',
     ...(o.email ? { payer: { email: o.email } } : {}),
     expires: true,
     expiration_date_to: new Date((o.now ?? Date.now()) + 48 * 3600 * 1000).toISOString().replace('Z', '-00:00'),

@@ -35,7 +35,7 @@ export function RegisterPaymentForm({
       </div>
       <div className="field">
         <label className="label">Referencia (opcional)</label>
-        <input className="input" name="reference" maxLength={120} placeholder="Nº de operación o código PUB-…" />
+        <input className="input" name="reference" maxLength={120} placeholder="Nº de operación o código ZOC-…" />
       </div>
       <div className="field wide">
         <label className="label">Nota interna (opcional)</label>

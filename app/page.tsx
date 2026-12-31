@@ -27,8 +27,8 @@ const FEATURES = [
 
 const PLANS = [
   { name: 'Inicial', tag: 'Para empezar', price: 'Gratis', per: 'para siempre', items: ['1 página', 'Hasta 5 productos', 'Estadísticas del último mes', 'Formularios y pedidos por WhatsApp'] },
-  { name: 'Pro', tag: 'Para vender más', price: money(PLAN_PRICE.pro), per: 'por mes', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 6 meses', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Publi-City'] },
-  { name: 'Negocio', tag: 'Para varias marcas', price: money(PLAN_PRICE.negocio), per: 'por mes', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Un dominio propio por página y píxeles de Meta, Google y TikTok', 'Sin la marca Publi-City'] },
+  { name: 'Pro', tag: 'Para vender más', price: money(PLAN_PRICE.pro), per: 'por mes', hot: true, items: ['Hasta 3 páginas', 'Productos sin límite', 'Estadísticas de 6 meses', 'Foto de fondo propia', 'Dominio propio y píxeles de Meta, Google y TikTok', 'Sin la marca Zocaly'] },
+  { name: 'Negocio', tag: 'Para varias marcas', price: money(PLAN_PRICE.negocio), per: 'por mes', items: ['Hasta 10 páginas', 'Productos sin límite', 'Estadísticas de 1 año', 'Foto de fondo propia', 'Un dominio propio por página y píxeles de Meta, Google y TikTok', 'Sin la marca Zocaly'] },
 ]
 
 const FAQ = [
@@ -154,7 +154,7 @@ export default async function Home() {
 
       <footer className="wrap lp-foot">
         <Wordmark />
-        <span className="muted">© {new Date().getFullYear()} Publi-City · Hecho en Argentina</span>
+        <span className="muted">© {new Date().getFullYear()} Zocaly · Hecho en Argentina</span>
         <nav className="row" aria-label="Enlaces del pie">
           <Link href="/ingresar">Ingresar</Link>
           <Link href="/registro">Crear cuenta</Link>
